@@ -1,9 +1,15 @@
+import { pipeline } from 'node:stream/promises';
 import * as orderService from '../services/order.service.js';
 import { toOrderView } from '../services/orderView.service.js';
 import { buildReceiptPdf, toReceipt } from '../services/receipt.service.js';
 import { changeStatus } from '../services/transition.service.js';
 import { AppError } from '../utils/AppError.js';
+import { audit } from '../utils/audit.js';
 import { myOrdersQuery, requestIdSchema } from '../validators.js';
+
+// An uploaded file may show itself, and run or load nothing.
+const FILE_POLICY =
+  "default-src 'none'; img-src 'self'; object-src 'self'; style-src 'unsafe-inline'";
 
 export async function create(req, res) {
   if (!req.file) throw new AppError(422, 'NOT_A_PDF', 'Choose a PDF to print.');
@@ -44,7 +50,21 @@ export async function receiptPdf(req, res) {
     .send(await buildReceiptPdf(data));
 }
 
-export async function fileLink(req, res) {
-  const link = await orderService.getFileLink(req.params.id, req.user);
-  res.set('Cache-Control', 'no-store').json(link);
+/** Opens in the browser, or downloads with `?download=1`. The type was decided at upload. */
+export async function file(req, res) {
+  const { id } = req.params;
+  const { stream, mimeType, name } = await orderService.openOrderFile(id, req.user);
+  audit('file.opened', { orderId: id, userId: req.user.id });
+  res.attachment(name); // writes the name safely, whatever script it uses
+  if (req.query.download !== '1') {
+    res.set('Content-Disposition', res.get('Content-Disposition').replace('attachment', 'inline'));
+  }
+  res.type(mimeType).set({
+    'Cache-Control': 'private, no-store',
+    'Content-Security-Policy': FILE_POLICY,
+  });
+  await pipeline(stream, res).catch((err) => {
+    // The headers are gone, so the connection just ends. A closed tab is no failure.
+    if (err.code !== 'ERR_STREAM_PREMATURE_CLOSE') console.error('File send failed', id, err.code);
+  });
 }

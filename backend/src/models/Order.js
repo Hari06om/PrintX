@@ -43,6 +43,7 @@ const orderSchema = new Schema(
     rejectionReason: { type: String, maxlength: 200 },
     collectionCode: { type: String, required: true, select: false },
     qrVerifiedAt: Date,
+    expired: { type: Boolean }, // closed by cleanup, not by a person
     endedAt: Date, // set with the final status; used by "Finished today" and search
     statusHistory: [{ _id: false, status: String, at: Date, by: id }],
   },

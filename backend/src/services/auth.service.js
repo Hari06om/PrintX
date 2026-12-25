@@ -1,6 +1,9 @@
 import bcrypt from 'bcryptjs';
+import { ShopRequest } from '../models/ShopRequest.js';
 import { User } from '../models/User.js';
+import { disconnectUser } from '../socket.js';
 import { AppError } from '../utils/AppError.js';
+import { audit } from '../utils/audit.js';
 
 const COST = 12;
 export const hashPassword = (password) => bcrypt.hash(password, COST);
@@ -32,11 +35,31 @@ export async function registerStudent({ name, email, password }) {
   return createUser({ name, email, passwordHash: await hashPassword(password), role: 'student' });
 }
 
+/** Only for someone who knows the password of the request, so it reveals nothing to others. */
+const notApproved = ({ status }) =>
+  status === 'pending'
+    ? new AppError(
+        403,
+        'SHOP_PENDING',
+        'Your shop is waiting for the campus admin to approve it. Try again later.',
+      )
+    : new AppError(
+        403,
+        'SHOP_DECLINED',
+        'Your shop was not approved. Ask the campus admin, or send a new request.',
+      );
+
 export async function login({ email, password }) {
   const user = await User.findOne({ email }).select('+passwordHash');
-  const matches = await bcrypt.compare(password, user?.passwordHash ?? (await getDummyHash()));
+  const request = user ? null : await ShopRequest.findOne({ email }).select('+passwordHash');
+  const hash = (user ?? request)?.passwordHash ?? (await getDummyHash());
+  const matches = await bcrypt.compare(password, hash);
+  if (request && matches) throw notApproved(request);
   if (!user || !matches) {
     throw new AppError(401, 'BAD_CREDENTIALS', 'Email or password is incorrect.');
+  }
+  if (user.status !== 'active') {
+    throw new AppError(403, 'ACCOUNT_BLOCKED', 'This account is blocked. Ask the campus admin.');
   }
   return user;
 }
@@ -55,8 +78,16 @@ export async function changePassword({ userId, currentPassword, newPassword }) {
       { field: 'currentPassword', message: 'This is not your current password.' },
     ]);
   }
+  if (newPassword === currentPassword) {
+    throw new AppError(422, 'VALIDATION', 'Check the highlighted fields.', [
+      { field: 'newPassword', message: 'Choose a password you are not using now.' },
+    ]);
+  }
   user.passwordHash = await hashPassword(newPassword);
   user.mustChangePassword = false;
+  user.tokenVersion += 1; // logs out every other device
   await user.save();
+  disconnectUser(user.id);
+  audit('password.changed', { userId: user.id });
   return user;
 }

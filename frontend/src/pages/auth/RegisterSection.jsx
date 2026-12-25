@@ -5,7 +5,7 @@ const DETAILS = [
   ['Free', 'An account costs nothing.', 'You pay only for printouts'],
   ['Quick', 'Name, email and a password.', 'No app to install'],
   ['Private', 'Your files are deleted when the order ends.', 'Only your shop sees them'],
-  ['For students', 'Shopkeepers get their account from the campus admin.', 'Up to 3 active orders'],
+  ['For students', 'Shops have their own form.', 'Up to 3 active orders'],
 ];
 
 /** The sand section: what you get on the left, the form in a light card on the right. */
@@ -22,6 +22,12 @@ export function RegisterSection({ heading: Heading }) {
             Have an account?{' '}
             <Link to="/login" className="font-medium text-link underline">
               Log in
+            </Link>
+          </p>
+          <p className="mt-2 text-muted">
+            Do you run a print shop?{' '}
+            <Link to="/register/shop" className="font-medium text-link underline">
+              Register your shop
             </Link>
           </p>
           <ul className="mt-10 grid gap-x-10 gap-y-10 max-lg:hidden lg:mt-20 lg:grid-cols-2 lg:gap-y-16">

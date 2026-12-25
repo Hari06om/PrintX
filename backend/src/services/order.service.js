@@ -7,6 +7,7 @@ import { emitOrderChanged } from '../socket.js';
 import { AppError } from '../utils/AppError.js';
 import { escapeRegex, shortenFileName } from '../utils/text.js';
 import { inspectFile } from './pdf.service.js';
+import { scanFile } from './scan.service.js';
 import { calculatePrice } from './pricing.service.js';
 import * as storage from './storage.service.js';
 
@@ -19,6 +20,7 @@ export async function createOrder({ studentId, requestId, input, file }) {
 
   // Slow work happens before the transaction, which must stay short.
   const { pageCount, mimeType, extension } = await inspectFile(file);
+  await scanFile(file.buffer);
   const publicId = await storage.uploadPdf(file.buffer, extension);
 
   let order;
@@ -89,8 +91,11 @@ export async function createOrder({ studentId, requestId, input, file }) {
 }
 
 /** Ownership is part of the query, so a forgotten check cannot leak an order. */
-export const ownerFilter = (user) =>
-  user.role === 'student' ? { studentId: user.id } : { shopId: user.shopId };
+export function ownerFilter(user) {
+  if (user.role === 'student') return { studentId: user.id };
+  if (user.role === 'shopkeeper' && user.shopId) return { shopId: user.shopId };
+  throw new AppError(403, 'FORBIDDEN', 'You do not have access to this.');
+}
 
 export async function findOwnedOrder(orderId, user, select = '') {
   const order = await Order.findOne({ _id: orderId, ...ownerFilter(user) })
@@ -100,12 +105,14 @@ export async function findOwnedOrder(orderId, user, select = '') {
   return order;
 }
 
-export async function getFileLink(orderId, user) {
+/** Only for an active order: the file of an ended one is deleted. */
+export async function openOrderFile(orderId, user) {
   const order = await findOwnedOrder(orderId, user, '+file.publicId');
   if (ENDED.includes(order.status)) {
     throw new AppError(409, 'INVALID_TRANSITION', 'This order has ended, so its file is deleted.');
   }
-  return storage.signedPdfUrl(order.file.publicId);
+  const { publicId, mimeType, originalName } = order.file;
+  return { stream: await storage.openPdf(publicId), mimeType, name: originalName };
 }
 
 async function paginate(query, page) {

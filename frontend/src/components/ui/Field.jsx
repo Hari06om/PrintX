@@ -26,10 +26,29 @@ export function Field({ label, help, error, children }) {
   );
 }
 
-export function Input({ label, help, error, className = '', ...props }) {
+/** Sits inside the left edge of a field, in a `relative` box. The field needs `pl-12`. */
+export function FieldIcon({ icon: Icon }) {
+  return (
+    <Icon
+      aria-hidden="true"
+      className="pointer-events-none absolute top-1/2 left-4.5 size-5 -translate-y-1/2 text-on-input/60"
+    />
+  );
+}
+
+export function Input({ label, help, error, icon, className = '', ...props }) {
   return (
     <Field label={label} help={help} error={error}>
-      {(field) => <input {...field} {...props} className={`${inputClass} ${className}`} />}
+      {(field) => (
+        <div className="relative">
+          {icon && <FieldIcon icon={icon} />}
+          <input
+            {...field}
+            {...props}
+            className={`${inputClass} ${icon ? 'pl-12' : ''} ${className}`}
+          />
+        </div>
+      )}
     </Field>
   );
 }

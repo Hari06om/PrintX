@@ -4,8 +4,9 @@ import { useAddShop, useAddShopkeeper, useResetPassword } from '../../hooks/useA
 import { useServerErrors } from '../../hooks/useServerErrors.js';
 import { rupeesToPaise } from '../../utils/format.js';
 import { notifyError, notifySuccess } from '../../utils/notify.js';
-import { rateRules, textRules, wholeNumber } from '../../utils/rules.js';
+import { emailRules, rateRules, textRules, wholeNumber } from '../../utils/rules.js';
 import { Button } from '../ui/Button.jsx';
+import { EmailInput } from '../ui/EmailInput.jsx';
 import { Input } from '../ui/Field.jsx';
 import { ConfirmModal, Modal, ModalActions } from '../ui/Modal.jsx';
 
@@ -113,14 +114,9 @@ export function AddShopkeeperModal({ shop, onClose, onCreated }) {
     <Modal title={`Add shopkeeper to ${shop.name}`} onClose={onClose} busy={add.isPending}>
       <form onSubmit={handleSubmit(save)} noValidate className="grid gap-4">
         <Input label="Name" error={errors.name?.message} {...register('name', textRules(60))} />
-        <Input
-          label="Email"
-          type="email"
+        <EmailInput
           error={errors.email?.message}
-          {...register('email', {
-            pattern: { value: /^\s*\S+@\S+\.\S+\s*$/, message: 'Enter a valid email.' },
-            required: 'Enter an email.',
-          })}
+          {...register('email', { ...emailRules, required: 'Enter an email.' })}
         />
         <FormActions busy={add.isPending} onClose={onClose} label="Create account" />
       </form>

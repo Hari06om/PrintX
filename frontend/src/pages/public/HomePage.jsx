@@ -8,7 +8,6 @@ import {
   PeopleRow,
   Questions,
   RoleCards,
-  WelcomeBack,
 } from './home/ClosingSections.jsx';
 import {
   DetailColumns,
@@ -38,7 +37,6 @@ export function HomePage() {
       <RoleCards />
       <NumbersBand />
       <Questions />
-      <WelcomeBack />
       <RegisterSection heading="h2" />
       <FinalCall />
     </>

@@ -32,6 +32,7 @@ export function ConfirmModal({
   title,
   children,
   confirmLabel,
+  confirmVariant = 'danger',
   cancelLabel,
   busy,
   onConfirm,
@@ -44,7 +45,7 @@ export function ConfirmModal({
         <Button variant="secondary" onClick={onClose} disabled={busy}>
           {cancelLabel}
         </Button>
-        <Button variant="danger" onClick={onConfirm} busy={busy}>
+        <Button variant={confirmVariant} onClick={onConfirm} busy={busy}>
           {confirmLabel}
         </Button>
       </ModalActions>

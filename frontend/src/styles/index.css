@@ -186,6 +186,12 @@
 }
 
 @layer base {
+  /* Browsers paint filled-in fields blue or yellow. Keep the colours of the page. */
+  input:autofill {
+    -webkit-text-fill-color: var(--color-on-input);
+    caret-color: var(--color-on-input);
+    box-shadow: inset 0 0 0 100px var(--color-input);
+  }
   html {
     background: var(--color-paper);
     color: var(--color-body);

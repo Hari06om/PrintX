@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import handPhone from '../../../assets/photos/hand-phone.webp';
 import highFive from '../../../assets/photos/high-five.webp';
 import lounge from '../../../assets/photos/lounge.webp';
@@ -8,6 +9,7 @@ import orangeWoman from '../../../assets/photos/woman-orange.webp';
 import pinkWoman from '../../../assets/photos/woman-pink.webp';
 import { MintCard } from '../../../components/site/MintCard.jsx';
 import { SectionHeading } from '../../../components/site/SectionHeading.jsx';
+import { buttonClass } from '../../../components/ui/styles.js';
 
 const tile = 'relative flex flex-col justify-end overflow-hidden rounded-card p-7.5';
 const cover = 'absolute inset-0 size-full object-cover';
@@ -206,6 +208,9 @@ export function ShopSection() {
               </MintCard>
             ))}
           </ul>
+          <Link to="/register/shop" className={buttonClass('secondary', 'mt-8')}>
+            Register your shop
+          </Link>
         </div>
         <img
           src={handPhone}

@@ -10,8 +10,7 @@
 <g text-anchor="middle"><g font-weight="700" fill="#000000"><text x="115" y="98">Student phone</text><text x="115" y="248">Shop computer</text><text x="440" y="81">React build</text><text x="440" y="290">Cleanup script</text><text x="785" y="98">MongoDB Atlas</text><text x="785" y="248">Cloudinary</text></g>
 <g font-weight="700" fill="#fff"><text x="440" y="146">Express API, /api</text><text x="440" y="231">Socket.io</text></g>
 <g font-size="12"><text x="115" y="118">React app in the browser</text><text x="115" y="268">React app and camera</text><text x="440" y="98">static files</text><text x="440" y="307">retries failed file deletes</text><text x="785" y="118">users, shops, orders</text><text x="785" y="268">private files</text></g>
-<g font-size="12" fill="#fff"><text x="440" y="166">auth, validation, pricing,</text><text x="440" y="183">queue rules, signed links</text><text x="440" y="248">rooms per user and shop</text></g>
-<g font-size="12"><text x="255" y="94">HTTPS, WSS</text><text x="255" y="244">HTTPS, WSS</text><text x="654" y="94">data</text><text x="654" y="244">files</text><text x="450" y="362">signed file link, 5 minutes</text></g></g>
+<g font-size="12" fill="#fff"><text x="440" y="166">auth, validation, pricing,</text><text x="440" y="183">queue rules, private files</text><text x="440" y="248">rooms per user and shop</text></g>
+<g font-size="12"><text x="255" y="94">HTTPS, WSS</text><text x="255" y="244">HTTPS, WSS</text><text x="654" y="94">data</text><text x="654" y="244">files</text></g></g>
 <g fill="none" stroke="#1F1D1A" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"><path d="M212 102H298"/><path d="M212 252H298"/><path d="M557 150H620V102H688"/><path d="M557 170H620V252H688"/></g>
-<path d="M115 286V372H785V288" fill="none" stroke="#1F1D1A" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
 </svg>

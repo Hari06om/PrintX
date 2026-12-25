@@ -1,15 +1,11 @@
 import { Clock, MapPin } from 'lucide-react';
-import { useNavigate } from 'react-router';
 import library from '../../../assets/photos/library.webp';
 import shop from '../../../assets/photos/shop.webp';
 import { Accordion } from '../../../components/site/Accordion.jsx';
-import { GreenCard } from '../../../components/site/GreenCard.jsx';
 import { portraits } from '../../../components/site/portraits.js';
 import { PortraitRing } from '../../../components/site/PortraitRing.jsx';
 import { SectionHeading } from '../../../components/site/SectionHeading.jsx';
-import { ArrowLink } from '../../../components/ui/ArrowLink.jsx';
-import { Button } from '../../../components/ui/Button.jsx';
-import { Input } from '../../../components/ui/Field.jsx';
+import { SignUpLink } from '../../../components/site/SignUpLink.jsx';
 
 const ROW = [11, 20, 4, 9, 18];
 
@@ -58,7 +54,7 @@ const ROLES = [
     'Print and hand over',
     'Work through one live queue at the counter.',
     'At the shop',
-    'Account from the admin',
+    'Approved by the admin',
   ],
   [
     'Campus admin',
@@ -183,29 +179,6 @@ export function Questions() {
   );
 }
 
-/** Takes the email along to the login page, where only the password is left to type. */
-export function WelcomeBack() {
-  const navigate = useNavigate();
-  const submit = (e) => {
-    e.preventDefault();
-    navigate('/login', { state: { email: new FormData(e.target).get('email') } });
-  };
-  return (
-    <section className="shell pb-16 lg:pb-50">
-      <GreenCard>
-        <h2 className="text-4xl leading-tight font-bold lg:text-display">Been here before?</h2>
-        <p className="mt-4 mb-6 text-white/90">
-          Log in to order again or to see how far your printout is.
-        </p>
-        <form onSubmit={submit} className="grid gap-2.5">
-          <Input label="Email" type="email" name="email" autoComplete="email" required />
-          <Button type="submit">Continue to log in</Button>
-        </form>
-      </GreenCard>
-    </section>
-  );
-}
-
 export function FinalCall() {
   return (
     <section className="relative overflow-hidden pt-52 pb-20 text-center sm:pt-60 lg:pt-160 lg:pb-50">
@@ -218,9 +191,7 @@ export function FinalCall() {
         <p className="mx-auto mt-5 max-w-[720px] text-section text-muted">
           Create a student account and send your first file in a minute.
         </p>
-        <ArrowLink to="/register" className="mt-5">
-          Get started for free
-        </ArrowLink>
+        <SignUpLink className="mt-5" />
       </div>
     </section>
   );

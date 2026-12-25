@@ -6,6 +6,7 @@ import {
   ResetPasswordModal,
   TemporaryPasswordModal,
 } from '../../components/admin/AdminModals.jsx';
+import { ShopRequests } from '../../components/admin/ShopRequests.jsx';
 import { VisitSummary } from '../../components/admin/VisitSummary.jsx';
 import { shopState } from '../../components/shop/shopState.js';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -32,6 +33,7 @@ export default function AdminPage() {
           <Plus className="size-5" aria-hidden="true" /> Add shop
         </Button>
       </PageHeader>
+      <ShopRequests />
       {shops?.length > 0 && (
         <ul className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {shops.map((shop) => (

@@ -8,6 +8,13 @@ export function useAdminShops() {
   });
 }
 
+export const useShopRequests = () =>
+  useQuery({
+    queryKey: ['shops', 'requests'], // refreshed together with the shop list
+    queryFn: () => api('/admin/shop-requests').then((r) => r.requests),
+    refetchInterval: 60_000,
+  });
+
 export const useVisits = () =>
   useQuery({
     queryKey: ['visits'],
@@ -18,7 +25,7 @@ function useAdminMutation(mutationFn) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['shops'] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['shops'] }),
   });
 }
 
@@ -28,3 +35,8 @@ export const useAddShopkeeper = () =>
   useAdminMutation((body) => api('/admin/shopkeepers', { method: 'POST', body }));
 export const useResetPassword = () =>
   useAdminMutation((id) => api(`/admin/shopkeepers/${id}/reset-password`, { method: 'POST' }));
+/** `decision` is 'approve' or 'decline'. */
+export const useDecideRequest = () =>
+  useAdminMutation(({ id, decision }) =>
+    api(`/admin/shop-requests/${id}/${decision}`, { method: 'POST' }),
+  );

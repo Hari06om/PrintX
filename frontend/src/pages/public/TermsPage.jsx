@@ -42,6 +42,7 @@ export function TermsPage() {
             'You can cancel until the shop starts printing.',
             'Collect your order when it says Ready, and show the QR code or token only at the counter.',
             'The shop may close an order that nobody collects. Its file is then deleted.',
+            'An order that nobody touches for several days may be closed automatically.',
           ]}
         />
       </LegalSection>

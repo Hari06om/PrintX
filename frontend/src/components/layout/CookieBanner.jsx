@@ -13,8 +13,8 @@ export function CookieBanner() {
     <section aria-label="Cookies and visit counting" className="no-print panel">
       <div className="shell flex flex-wrap items-center gap-3 py-3">
         <p className="min-w-60 flex-1 text-sm">
-          PrintX uses one cookie to keep you logged in. May we also count page visits? We never
-          store who you are.{' '}
+          PrintX uses one cookie to keep you logged in. May we also count page visits, sign-up
+          clicks and completed sign-ups? We never store who you are.{' '}
           <Link to="/privacy#cookies" className="font-medium text-link underline">
             How we use cookies
           </Link>
@@ -48,7 +48,7 @@ function Choices() {
       />
       <Switch
         label="Visit counting"
-        description="A daily number per page. No name, account or address."
+        description="Daily totals of page visits, sign-up clicks and completed sign-ups. No name, account or address."
         checked={counting}
         onChange={setCounting}
       />

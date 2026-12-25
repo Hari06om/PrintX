@@ -9,6 +9,7 @@ import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { ChangePasswordPage } from './pages/auth/ChangePasswordPage.jsx';
 import { LoginPage } from './pages/auth/LoginPage.jsx';
 import { RegisterPage } from './pages/auth/RegisterPage.jsx';
+import { RegisterShopPage } from './pages/auth/RegisterShopPage.jsx';
 import { HomePage } from './pages/public/HomePage.jsx';
 import { PrivacyPage } from './pages/public/PrivacyPage.jsx';
 import { TermsPage } from './pages/public/TermsPage.jsx';
@@ -50,6 +51,7 @@ export const router = createBrowserRouter([
             children: [
               { path: '/login', element: <LoginPage /> },
               { path: '/register', element: <RegisterPage /> },
+              { path: '/register/shop', element: <RegisterShopPage /> },
             ],
           },
           { path: '/password', element: <ChangePasswordPage /> },

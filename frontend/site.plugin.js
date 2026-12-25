@@ -1,6 +1,6 @@
 import { loadEnv } from 'vite';
 
-const PUBLIC_PAGES = ['/', '/register', '/login', '/privacy', '/terms'];
+const PUBLIC_PAGES = ['/', '/register', '/register/shop', '/login', '/privacy', '/terms'];
 const PRIVATE_PATHS = ['/api/', '/admin', '/orders', '/password', '/shop'];
 
 /**

@@ -12,4 +12,4 @@ export const buttonClass = (variant = 'primary', extra = '') =>
   `${base} ${variants[variant]} ${extra}`;
 
 export const inputClass =
-  'block min-h-12.5 w-full rounded-control border-2 border-transparent bg-input px-4 py-2.5 text-base text-on-input placeholder:text-on-input/65 focus:border-ink focus:outline-none aria-invalid:border-danger sm:text-sm';
+  'block min-h-12.5 w-full rounded-control border-2 border-transparent bg-input px-4 py-2.5 text-base text-on-input placeholder:text-on-input/65 hover:border-field focus:border-ink focus:outline-none aria-invalid:border-danger sm:text-sm';

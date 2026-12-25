@@ -161,5 +161,5 @@ it('retries a failed file delete with the cleanup script', async () => {
   expect((await Order.findById(order.id)).file.deletedAt).toBeUndefined();
   expect((await cleanup()).deleted).toBeGreaterThanOrEqual(1);
   expect((await Order.findById(order.id)).file.deletedAt).toBeInstanceOf(Date);
-  expect(await cleanup()).toEqual({ deleted: 0, failed: 0 });
+  expect(await cleanup()).toEqual({ closed: 0, deleted: 0, failed: 0 });
 });

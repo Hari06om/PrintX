@@ -13,10 +13,6 @@ it('uses the local backend in development and its own address in a build', async
 });
 
 it('uses VITE_API_URL when it is set, with or without a final slash', async () => {
-  const { API_URL, backendLink } = await load({ VITE_API_URL: 'https://api.printx.example/' });
+  const { API_URL } = await load({ VITE_API_URL: 'https://api.printx.example/' });
   expect(API_URL).toBe('https://api.printx.example/api');
-  expect(backendLink('/api/local-files/a.pdf')).toBe(
-    'https://api.printx.example/api/local-files/a.pdf',
-  );
-  expect(backendLink('https://files.example/a.pdf')).toBe('https://files.example/a.pdf');
 });

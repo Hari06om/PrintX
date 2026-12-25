@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Link, Outlet, ScrollRestoration } from 'react-router';
 import { homeOf, useAuth } from '../../context/auth.js';
 import { useDismiss } from '../../hooks/useDismiss.js';
+import { SignUpLink } from '../site/SignUpLink.jsx';
 import { ArrowLink } from '../ui/ArrowLink.jsx';
 import { SiteFooter } from './SiteFooter.jsx';
 import { navLinkClass, SiteHeader } from './SiteHeader.jsx';
@@ -16,12 +17,9 @@ const LINKS = [
 
 export function PublicLayout() {
   return (
-    <>
-      <PublicFrame>
-        <Outlet />
-      </PublicFrame>
-      <ScrollRestoration />
-    </>
+    <PublicFrame>
+      <Outlet />
+    </PublicFrame>
   );
 }
 
@@ -53,9 +51,7 @@ export function PublicFrame({ children }) {
               <Link to="/login" className={`${navLinkClass} max-sm:px-2`}>
                 Log in
               </Link>
-              <ArrowLink small to="/register" className="max-sm:hidden">
-                Get started
-              </ArrowLink>
+              <SignUpLink small className="max-sm:hidden" />
               <PhoneMenu />
             </>
           )
@@ -65,6 +61,7 @@ export function PublicFrame({ children }) {
         {children}
       </main>
       <SiteFooter />
+      <ScrollRestoration />
     </div>
   );
 }
@@ -91,11 +88,12 @@ function PhoneMenu() {
           aria-label="Menu"
           className="absolute inset-x-5 top-full grid rounded-card panel p-5 shadow-xl"
         >
-          {[...LINKS, ['/register', 'Get started']].map(([to, label]) => (
+          {LINKS.map(([to, label]) => (
             <Link key={to} to={to} onClick={close} className={`${navLinkClass} px-2 text-section`}>
               {label}
             </Link>
           ))}
+          <SignUpLink plain onClick={close} className={`${navLinkClass} px-2 text-section`} />
         </nav>
       )}
     </div>

@@ -9,6 +9,7 @@
     "demo": "node src/scripts/demo.js",
     "seed": "node --env-file-if-exists=.env src/scripts/seed.js",
     "cleanup": "node --env-file-if-exists=.env src/scripts/cleanup.js",
+    "cleanup:preview": "node --env-file-if-exists=.env src/scripts/cleanup.js --preview",
     "test": "vitest run"
   },
   "dependencies": {

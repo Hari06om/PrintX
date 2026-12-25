@@ -71,6 +71,14 @@ function OrderDetails({ order }) {
       {order.collectionCode && (
         <CollectionQr code={order.collectionCode} shopName={order.shop.name} />
       )}
+      {order.expired && (
+        <Card>
+          <p className="font-medium text-ink">This order was closed automatically</p>
+          <p className="text-muted">
+            Nothing happened with it for several days. Its file is deleted.
+          </p>
+        </Card>
+      )}
       {order.status === 'rejected' && (
         <div className="rounded-card bg-danger-soft p-5 text-danger">
           <p className="font-medium">The shop could not print this order</p>

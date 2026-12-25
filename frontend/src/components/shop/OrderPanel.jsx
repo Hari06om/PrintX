@@ -86,7 +86,7 @@ function PanelBody({ order }) {
           ['Sides', sidesLabel(order.options.sides)],
           ['Amount', formatMoney(order.totalPricePaise)],
           ['Payment', order.paymentStatus === 'paid' ? 'Paid at counter' : 'Not recorded'],
-          ['Reason', order.rejectionReason],
+          ['Reason', order.expired ? 'Closed automatically' : order.rejectionReason],
         ]}
       />
       <div className="grid gap-2">

@@ -4,7 +4,8 @@ import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { createUser, hashPassword } from './auth.service.js';
 import { toShopView } from './shop.service.js';
-import { emitShopChanged } from '../socket.js';
+import { audit } from '../utils/audit.js';
+import { disconnectUser, emitShopChanged } from '../socket.js';
 
 const toKeeperView = (user) => ({
   id: String(user._id),
@@ -53,9 +54,28 @@ export async function resetShopkeeperPassword(id) {
   const temporaryPassword = newTemporaryPassword();
   const user = await User.findOneAndUpdate(
     { _id: id, role: 'shopkeeper' }, // never a student or another admin
-    { passwordHash: await hashPassword(temporaryPassword), mustChangePassword: true },
+    {
+      passwordHash: await hashPassword(temporaryPassword),
+      mustChangePassword: true,
+      $inc: { tokenVersion: 1 },
+    },
     { returnDocument: 'after' },
   );
   if (!user) throw new AppError(404, 'NOT_FOUND', 'Shopkeeper not found.');
+  disconnectUser(user.id);
+  audit('password.reset', { userId: user.id });
   return { shopkeeper: toKeeperView(user), temporaryPassword };
+}
+
+/** Blocks or unblocks an account at once. Admins are out of reach, so nobody can lock them out. */
+export async function setAccountStatus({ id, status, adminId }) {
+  const user = await User.findOneAndUpdate(
+    { _id: id, role: { $ne: 'admin' } },
+    { status, $inc: { tokenVersion: 1 } }, // unblocking later does not bring old sessions back
+    { returnDocument: 'after' },
+  );
+  if (!user) throw new AppError(404, 'NOT_FOUND', 'Account not found.');
+  disconnectUser(user.id);
+  audit('account.status', { userId: user.id, status, adminId });
+  return { id: user.id, name: user.name, email: user.email, role: user.role, status };
 }

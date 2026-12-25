@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { useAuth } from '../../context/auth.js';
+import { SignUpLink } from '../site/SignUpLink.jsx';
 
 const link =
   'inline-flex min-h-11 items-center rounded-tile text-[#8c8c8c] transition-colors hover:text-white focus-visible:outline-white';
@@ -9,7 +10,7 @@ const LEFT = [
   ['/#faq', 'FAQ'],
 ];
 const RIGHT = [
-  ['/register', 'Create account'],
+  ['/register/shop', 'Register your shop'],
   ['/login', 'Log in'],
 ];
 const LEGAL = [
@@ -35,7 +36,9 @@ export function SiteFooter({ className = '' }) {
           >
             PrintX
           </Link>
-          <Links items={user ? [] : RIGHT} className="lg:justify-end" />
+          <Links items={user ? [] : RIGHT} className="lg:justify-end">
+            {!user && <SignUpLink plain className={link} />}
+          </Links>
         </nav>
         <div className="mt-6 flex flex-wrap justify-center gap-x-5 text-xs">
           <Links items={LEGAL} />
@@ -46,8 +49,9 @@ export function SiteFooter({ className = '' }) {
   );
 }
 
-const Links = ({ items, className = '' }) => (
+const Links = ({ items, className = '', children }) => (
   <div className={`flex flex-wrap justify-center gap-x-5 ${className}`}>
+    {children}
     {items.map(([to, label]) => (
       <Link key={to} to={to} className={link}>
         {label}

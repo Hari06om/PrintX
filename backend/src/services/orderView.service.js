@@ -20,6 +20,7 @@ export async function toOrderView(order, user) {
     paymentStatus: order.paymentStatus,
     paidAt: order.paidAt,
     rejectionReason: order.rejectionReason,
+    expired: order.expired,
     statusHistory: order.statusHistory.map(({ status, at }) => ({ status, at })),
     createdAt: order.createdAt,
   };

@@ -6,6 +6,7 @@ const NAMES = {
   '/': 'Home',
   '/login': 'Log in',
   '/register': 'Create account',
+  '/register/shop': 'Register a shop',
   '/password': 'Change password',
   '/privacy': 'Privacy policy',
   '/terms': 'Terms and conditions',
@@ -25,17 +26,23 @@ export function VisitSummary() {
   const { data: visits, error, refetch } = useVisits();
   return (
     <section className="mt-16">
-      <h2 className="text-heading font-bold text-ink">Page visits</h2>
+      <h2 className="text-heading font-bold text-ink">Page visits and sign-ups</h2>
       <p className="mb-4 text-muted">Only from visitors who allowed counting.</p>
       {!visits && error && <ErrorState error={error} onRetry={refetch} />}
       {!visits && !error && <Skeleton className="h-40" />}
       {visits && (
         <Card className="grid gap-6 lg:grid-cols-2">
-          <dl className="grid grid-cols-3 gap-4 self-start">
-            <Total label="Today" value={visits.today} />
-            <Total label="7 days" value={visits.last7Days} />
-            <Total label="30 days" value={visits.last30Days} />
-          </dl>
+          <div className="grid gap-6 self-start">
+            <dl className="grid grid-cols-3 gap-4">
+              <Total label="Today" value={visits.today} />
+              <Total label="7 days" value={visits.last7Days} />
+              <Total label="30 days" value={visits.last30Days} />
+            </dl>
+            <dl className="grid grid-cols-2 gap-4 border-t border-line pt-6">
+              <Total label="Sign-up clicks, 30 days" value={visits.events.signup_click} />
+              <Total label="Completed sign-ups, 30 days" value={visits.events.signup_done} />
+            </dl>
+          </div>
           {visits.pages.length === 0 ? (
             <p className="text-muted">No visits counted yet.</p>
           ) : (

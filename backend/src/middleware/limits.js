@@ -47,3 +47,10 @@ export const uploadLimiter = rateLimit({
   limit: 15,
   keyGenerator: (req) => req.user.id,
 });
+
+export const fileLimiter = rateLimit({
+  ...common,
+  windowMs: 10 * 60 * 1000,
+  limit: 200,
+  keyGenerator: (req) => req.user.id,
+});

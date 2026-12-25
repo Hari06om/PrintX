@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { AppError } from './utils/AppError.js';
+import { ACCOUNT_STATUSES } from './models/User.js';
 import { STATUSES, WAITING } from './models/Order.js';
+import { EVENTS } from './services/visit.service.js';
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
 const objectId = z.string().regex(OBJECT_ID, 'Invalid id');
@@ -18,7 +20,22 @@ const waitingLimit = z.number().int().min(1).max(200);
 const page = z.coerce.number().int().min(1).max(10_000).default(1);
 
 // No role field: public registration always creates a student.
-export const registerSchema = z.object({ name: personName, email, password: newPassword });
+export const registerSchema = z.object({
+  name: personName,
+  email,
+  password: newPassword,
+  turnstileToken: z.string().max(2048).optional(), // read by middleware/turnstile.js
+});
+
+const shopName = z.string().trim().min(2, 'Enter at least 2 characters.').max(80);
+const shopLocation = z.string().trim().min(2, 'Enter at least 2 characters.').max(120);
+const pricing = z.object({ bwPerPagePaise: paise, colorPerPagePaise: paise });
+
+export const registerShopSchema = registerSchema.extend({
+  shopName,
+  location: shopLocation,
+  pricing,
+});
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().min(1).max(120),
@@ -58,20 +75,25 @@ export const shopSettingsSchema = z
     isOpen: z.boolean(),
     maxWaitingOrders: waitingLimit,
     avgMinutesPerOrder: z.number().int().min(1).max(60),
-    pricing: z.object({ bwPerPagePaise: paise, colorPerPagePaise: paise }).partial(),
+    pricing: pricing.partial(),
     supports: z.object({ color: z.boolean(), duplex: z.boolean() }).partial(),
   })
   .partial();
 
 export const newShopSchema = z.object({
-  name: z.string().trim().min(2, 'Enter at least 2 characters.').max(80),
-  location: z.string().trim().min(2, 'Enter at least 2 characters.').max(120),
+  name: shopName,
+  location: shopLocation,
   maxWaitingOrders: waitingLimit.default(20),
-  pricing: z.object({ bwPerPagePaise: paise, colorPerPagePaise: paise }),
+  pricing,
 });
 export const newShopkeeperSchema = z.object({ name: personName, email, shopId: objectId });
 
-export const visitSchema = z.object({ page: z.string().min(1).max(200) });
+export const accountStatusSchema = z.object({ status: z.enum(ACCOUNT_STATUSES) });
+
+export const visitSchema = z.union([
+  z.strictObject({ page: z.string().min(1).max(200) }),
+  z.strictObject({ event: z.enum(EVENTS) }),
+]);
 
 export const shopListQuery = z.object({ open: z.enum(['true', 'false']).optional() });
 export const myOrdersQuery = z.object({ page, group: z.enum(['active', 'past']).optional() });

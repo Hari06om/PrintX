@@ -55,7 +55,7 @@ export function ChangePasswordPage() {
         <PasswordInput
           label="New password"
           autoComplete="new-password"
-          help="At least 8 characters."
+          minLength={8}
           error={errors.newPassword?.message}
           {...register('newPassword', newPasswordRules)}
         />

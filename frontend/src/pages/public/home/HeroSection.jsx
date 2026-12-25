@@ -1,5 +1,5 @@
 import { PortraitCarousel } from '../../../components/site/PortraitCarousel.jsx';
-import { ArrowLink } from '../../../components/ui/ArrowLink.jsx';
+import { SignUpLink } from '../../../components/site/SignUpLink.jsx';
 
 const POINTS = [
   ['Exact price first', 'PrintX counts your pages and shows the price before you order.'],
@@ -18,9 +18,7 @@ export function HeroSection() {
         <p className="mx-auto mt-5 max-w-[420px] text-lg text-muted sm:text-section sm:leading-[1.6]">
           Order from your phone and walk to the shop when your pages are ready.
         </p>
-        <ArrowLink to="/register" className="mt-5">
-          Create a student account
-        </ArrowLink>
+        <SignUpLink className="mt-5" />
       </div>
       <PortraitCarousel className="mt-6 h-75 md:-mt-30 md:h-150" />
       <ul className="relative shell mt-8 grid max-w-[1115px] gap-8 text-center md:-mt-26 md:grid-cols-3 md:gap-0 md:divide-x md:divide-line">
