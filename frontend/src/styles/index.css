@@ -1,8 +1,18 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
 
+/* Shown until Inter arrives. It takes the same space, so the page does not jump. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Roboto');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+
 @theme {
-  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
 
   --color-ink: #142b4a;
   --color-brand: #2463a6;

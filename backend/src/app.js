@@ -1,4 +1,5 @@
 import path from 'node:path';
+import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
@@ -8,6 +9,9 @@ import { errorHandler } from './middleware/errors.js';
 import { forceHttps } from './middleware/https.js';
 import { createApi } from './routes/index.js';
 import { AppError } from './utils/AppError.js';
+
+// A changed file gets a new name, so browsers may keep these for a year. A missing one is a 404.
+const ASSET_CACHE = { immutable: true, maxAge: '1y', fallthrough: false };
 
 /** The API. With `frontendDir`, it also serves a finished frontend build from the same address. */
 export function createApp({ frontendDir } = {}) {
@@ -29,6 +33,8 @@ export function createApp({ frontendDir } = {}) {
   });
 
   if (frontendDir) {
+    app.use(compression()); // only the public files below, never API answers
+    app.use('/assets', express.static(path.join(frontendDir, 'assets'), ASSET_CACHE));
     app.use(express.static(frontendDir));
     app.get('/{*path}', (_req, res) => res.sendFile(path.join(frontendDir, 'index.html')));
   }

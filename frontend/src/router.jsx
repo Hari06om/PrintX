@@ -1,6 +1,5 @@
 import { lazy } from 'react';
 import { Navigate, createBrowserRouter } from 'react-router';
-import { AppShell } from './components/layout/AppShell.jsx';
 import { GuestRoute, HomeRedirect, ProtectedRoute } from './components/layout/ProtectedRoute.jsx';
 import { PublicLayout } from './components/layout/PublicLayout.jsx';
 import { RootLayout } from './components/layout/RootLayout.jsx';
@@ -12,13 +11,15 @@ import { LoginPage } from './pages/auth/LoginPage.jsx';
 import { RegisterPage } from './pages/auth/RegisterPage.jsx';
 import { PrivacyPage } from './pages/public/PrivacyPage.jsx';
 import { TermsPage } from './pages/public/TermsPage.jsx';
-import { MyOrdersPage } from './pages/student/MyOrdersPage.jsx';
-import { NewOrderPage } from './pages/student/NewOrderPage.jsx';
-import { OrderPage } from './pages/student/OrderPage.jsx';
-import { ReceiptPage } from './pages/student/ReceiptPage.jsx';
-import { ShopsPage } from './pages/student/ShopsPage.jsx';
 
-// Students never download the shop and admin screens or the QR scanner.
+// Visitors download only the public pages, and each role only its own screens.
+const page = (load, name) => lazy(() => load().then((module) => ({ default: module[name] })));
+const AppShell = page(() => import('./components/layout/AppShell.jsx'), 'AppShell');
+const ShopsPage = page(() => import('./pages/student/ShopsPage.jsx'), 'ShopsPage');
+const NewOrderPage = page(() => import('./pages/student/NewOrderPage.jsx'), 'NewOrderPage');
+const MyOrdersPage = page(() => import('./pages/student/MyOrdersPage.jsx'), 'MyOrdersPage');
+const OrderPage = page(() => import('./pages/student/OrderPage.jsx'), 'OrderPage');
+const ReceiptPage = page(() => import('./pages/student/ReceiptPage.jsx'), 'ReceiptPage');
 const QueuePage = lazy(() => import('./pages/shop/QueuePage.jsx'));
 const CollectPage = lazy(() => import('./pages/shop/CollectPage.jsx'));
 const SettingsPage = lazy(() => import('./pages/shop/SettingsPage.jsx'));
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/privacy', element: <PrivacyPage /> },
           { path: '/terms', element: <TermsPage /> },
+          { path: '*', element: <NotFoundPage /> },
         ],
       },
       {
@@ -80,7 +82,6 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ]);

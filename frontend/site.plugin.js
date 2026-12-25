@@ -39,3 +39,17 @@ export function siteFiles() {
     },
   };
 }
+
+/** Loads the main font together with the styles instead of after them. */
+export const preloadFont = () => ({
+  name: 'printx-preload-font',
+  transformIndexHtml: {
+    order: 'post',
+    handler(_html, { bundle = {} }) {
+      const font = Object.keys(bundle).find((file) => file.includes('inter-latin-wght-normal'));
+      if (!font) return [];
+      const attrs = { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: true };
+      return [{ tag: 'link', attrs: { ...attrs, href: `/${font}` }, injectTo: 'head' }];
+    },
+  },
+});
