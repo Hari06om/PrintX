@@ -1,0 +1,24 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from '../services/api.js';
+
+export function useAdminShops() {
+  return useQuery({
+    queryKey: ['shops', 'admin'],
+    queryFn: () => api('/admin/shops').then((r) => r.shops),
+  });
+}
+
+function useAdminMutation(mutationFn) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['shops'] }),
+  });
+}
+
+export const useAddShop = () =>
+  useAdminMutation((body) => api('/admin/shops', { method: 'POST', body }));
+export const useAddShopkeeper = () =>
+  useAdminMutation((body) => api('/admin/shopkeepers', { method: 'POST', body }));
+export const useResetPassword = () =>
+  useAdminMutation((id) => api(`/admin/shopkeepers/${id}/reset-password`, { method: 'POST' }));
