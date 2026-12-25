@@ -30,6 +30,12 @@ const parse = (text) => {
   }
 };
 
+const offline = () =>
+  new ApiError(0, {
+    code: 'OFFLINE',
+    message: 'Could not reach PrintX. Check your connection and try again.',
+  });
+
 export async function api(path, { method = 'GET', body } = {}) {
   let res;
   try {
@@ -40,16 +46,25 @@ export async function api(path, { method = 'GET', body } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, {
-      code: 'OFFLINE',
-      message: 'Could not reach PrintX. Check your connection and try again.',
-    });
+    throw offline();
   }
   if (res.status === 204) return null;
   const data = parse(await res.text());
   if (!res.ok) throw toError(res.status, data);
   if (!data) throw new ApiError(res.status);
   return data;
+}
+
+/** A file instead of JSON. Failures are the same ApiErrors. */
+export async function apiFile(path) {
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, { credentials: 'include' });
+    if (res.ok) return await res.blob();
+  } catch {
+    throw offline();
+  }
+  throw toError(res.status, parse(await res.text()));
 }
 
 /** XMLHttpRequest, because fetch does not report upload progress. */
@@ -83,3 +98,4 @@ export function uploadOrder({ file, requestId, onProgress, ...fields }) {
 }
 
 export const receiptPdfUrl = (orderId) => `${API_URL}/orders/${orderId}/receipt.pdf`;
+export const orderFileUrl = (orderId) => `${API_URL}/orders/${orderId}/file`;

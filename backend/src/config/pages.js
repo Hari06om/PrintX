@@ -16,6 +16,8 @@ export const PAGES = new Set([
   '/shop/collect',
   '/shop/settings',
   '/admin',
+  '/admin/people',
+  '/admin/orders',
 ]);
 /** Addresses that only lead to another page. */
 export const REDIRECTS = new Set(['/shop']);

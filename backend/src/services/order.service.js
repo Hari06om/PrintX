@@ -105,7 +105,7 @@ export async function findOwnedOrder(orderId, user, select = '') {
   return order;
 }
 
-/** Only for an active order: the file of an ended one is deleted. */
+/** For the student who sent it and the shop that prints it, while the order is active. */
 export async function openOrderFile(orderId, user) {
   const order = await findOwnedOrder(orderId, user, '+file.publicId');
   if (ENDED.includes(order.status)) {
@@ -115,7 +115,7 @@ export async function openOrderFile(orderId, user) {
   return { stream: await storage.openPdf(publicId), mimeType, name: originalName };
 }
 
-async function paginate(query, page) {
+export async function paginate(query, page) {
   const rows = await query
     .skip((page - 1) * PAGE_SIZE)
     .limit(PAGE_SIZE + 1) // one extra row tells whether another page exists

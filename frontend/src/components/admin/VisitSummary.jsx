@@ -19,6 +19,8 @@ const NAMES = {
   '/shop/collect': 'Collect',
   '/shop/settings': 'Shop settings',
   '/admin': 'Admin',
+  '/admin/people': 'Admin: people',
+  '/admin/orders': 'Admin: orders',
   other: 'Other addresses',
 };
 

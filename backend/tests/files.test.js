@@ -1,5 +1,6 @@
 import { createServer } from 'node:net';
 import { Readable } from 'node:stream';
+import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { Order } from '../src/models/Order.js';
@@ -82,13 +83,39 @@ describe('opening a file', () => {
   it('checks who is asking before it touches the storage', async () => {
     const [mine, other] = [await world(), await world()];
     const id = await mine.place();
-    await mine.s.get(`/api/orders/${id}/file`).expect(403);
-    await other.s.get(`/api/orders/${id}/file`).expect(403);
-    await other.k.get(`/api/orders/${id}/file`).expect(404);
+    const admin = await loginAs(app, await makeUser({ role: 'admin' }));
+    for (const url of [`/api/orders/${id}/file`, `/api/orders/${id}/file?download=1`]) {
+      await other.s.get(url).expect(404);
+      await other.k.get(url).expect(404);
+      await admin.get(url).expect(403);
+      await request(app).get(url).expect(401);
+    }
     expect(storage.openPdf).not.toHaveBeenCalled();
     const order = await mine.k.get(`/api/orders/${id}`).expect(200);
     expect(JSON.stringify(order.body)).not.toMatch(/secret-id|publicId/);
     await mine.k.get('/api/local-files/a.pdf').expect(404); // the old signed links are gone
+  });
+});
+
+describe('the student who sent the file', () => {
+  it('can open and save it while the order is active, and not afterwards', async () => {
+    const { s, k, place } = await world();
+    const id = await place();
+    const url = `/api/orders/${id}/file`;
+    for (const status of [null, 'printing', 'ready']) {
+      if (status) await move(k, id, status);
+      expect(Buffer.compare((await s.get(url).expect(200)).body, pdf)).toBe(0);
+    }
+    const saved = await s.get(`${url}?download=1`).expect(200);
+    expect(saved.headers['content-disposition']).toMatch(/^attachment; filename="?notes\.pdf"?$/);
+    await k
+      .patch(`/api/shop/orders/${id}/status`)
+      .send({ status: 'collected', paymentReceived: true })
+      .expect(200);
+    storage.openPdf.mockClear();
+    await s.get(url).expect(409);
+    await k.get(url).expect(409);
+    expect(storage.openPdf).not.toHaveBeenCalled();
   });
 });
 

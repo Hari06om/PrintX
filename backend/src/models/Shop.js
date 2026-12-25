@@ -12,6 +12,7 @@ const shopSchema = new Schema(
     name: { type: String, required: true, trim: true, maxlength: 80 },
     location: { type: String, required: true, trim: true, maxlength: 120 },
     isOpen: { type: Boolean, default: true },
+    closedByAdmin: { type: Boolean, default: false }, // then the shopkeeper cannot open it
     maxWaitingOrders: { type: Number, default: 20, min: 1, max: 200 },
     waitingCount: { type: Number, default: 0, min: 0 }, // Pending + Printing, only with an order
     nextTokenNumber: { type: Number, default: 1, min: 1 }, // only goes up

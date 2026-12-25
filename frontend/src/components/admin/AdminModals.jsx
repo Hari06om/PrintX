@@ -1,6 +1,11 @@
 import { Copy } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { useAddShop, useAddShopkeeper, useResetPassword } from '../../hooks/useAdmin.js';
+import {
+  useAddShop,
+  useAddShopkeeper,
+  useResetPassword,
+  useUpdateAnyShop,
+} from '../../hooks/useAdmin.js';
 import { useServerErrors } from '../../hooks/useServerErrors.js';
 import { rupeesToPaise } from '../../utils/format.js';
 import { notifyError, notifySuccess } from '../../utils/notify.js';
@@ -26,33 +31,51 @@ function FormActions({ busy, onClose, label }) {
   );
 }
 
-export function AddShopModal({ onClose }) {
+const toShopForm = (shop) => ({
+  name: shop?.name ?? '',
+  location: shop?.location ?? '',
+  limit: String(shop?.maxWaitingOrders ?? 20),
+  bw: String((shop?.pricing.bwPerPagePaise ?? 200) / 100),
+  color: String((shop?.pricing.colorPerPagePaise ?? 1000) / 100),
+});
+
+/** Adds a shop, or edits the one it is given. */
+export function ShopModal({ shop, onClose }) {
   const add = useAddShop();
+  const update = useUpdateAnyShop();
+  const saving = shop ? update : add;
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm({ defaultValues: { name: '', location: '', limit: '20', bw: '2', color: '10' } });
+  } = useForm({ defaultValues: toShopForm(shop) });
   const showErrors = useServerErrors(setError, SHOP_FIELDS);
   const save = (v) =>
-    add.mutate(
+    saving.mutate(
       {
+        ...(shop && { id: shop.id }),
         name: v.name,
         location: v.location,
         maxWaitingOrders: Number(v.limit),
         pricing: { bwPerPagePaise: rupeesToPaise(v.bw), colorPerPagePaise: rupeesToPaise(v.color) },
       },
       {
-        onSuccess: ({ shop }) => {
-          notifySuccess(`${shop.name} was added. Add a shopkeeper next.`);
+        onSuccess: ({ shop: saved }) => {
+          notifySuccess(
+            shop ? `${saved.name} was saved.` : `${saved.name} was added. Add a shopkeeper next.`,
+          );
           onClose();
         },
         onError: showErrors,
       },
     );
   return (
-    <Modal title="Add shop" onClose={onClose} busy={add.isPending}>
+    <Modal
+      title={shop ? `Edit ${shop.name}` : 'Add shop'}
+      onClose={onClose}
+      busy={saving.isPending}
+    >
       <form onSubmit={handleSubmit(save)} noValidate className="grid gap-4">
         <Input
           label="Shop name"
@@ -84,7 +107,12 @@ export function AddShopModal({ onClose }) {
             {...register('color', rateRules)}
           />
         </div>
-        <FormActions busy={add.isPending} onClose={onClose} label="Add shop" />
+        {shop && <p className="text-sm text-muted">New rates apply to new orders only.</p>}
+        <FormActions
+          busy={saving.isPending}
+          onClose={onClose}
+          label={shop ? 'Save shop' : 'Add shop'}
+        />
       </form>
     </Modal>
   );

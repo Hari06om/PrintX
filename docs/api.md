@@ -20,7 +20,7 @@ Every error has one shape. The app reacts to `code`; people read `message`.
 | ---- | ------------------------------------------------------------------------------------------ |
 | 400  | `BAD_JSON`, `BAD_UPLOAD`, `BAD_REQUEST`                                                    |
 | 401  | `UNAUTHENTICATED`, `BAD_CREDENTIALS`                                                       |
-| 403  | `FORBIDDEN`, `BAD_ORIGIN`, `WRONG_SHOP`, `HTTPS_REQUIRED`, `SHOP_PENDING`, `SHOP_DECLINED`, `ACCOUNT_BLOCKED`, `PASSWORD_CHANGE_REQUIRED` |
+| 403  | `FORBIDDEN`, `BAD_ORIGIN`, `WRONG_SHOP`, `HTTPS_REQUIRED`, `SHOP_PENDING`, `SHOP_DECLINED`, `ACCOUNT_BLOCKED`, `PASSWORD_CHANGE_REQUIRED`, `SHOP_CLOSED_BY_ADMIN` |
 | 404  | `NOT_FOUND`: missing, or not yours                                                         |
 | 409  | `SHOP_UNAVAILABLE`, `ACTIVE_LIMIT`, `INVALID_TRANSITION`, `NOT_READY`, `EMAIL_TAKEN`, `REQUEST_PENDING`       |
 | 413  | `FILE_TOO_LARGE`                                                                           |
@@ -72,7 +72,7 @@ avgMinutesPerOrder, estimatedWaitMinutes, pricing, supports }`.
 | `PATCH /orders/:id/cancel`    | Student owner     |                                             | `{ order }`                  |
 | `GET /orders/:id/receipt`     | Owner or its shop |                                             | `{ receipt }`                |
 | `GET /orders/:id/receipt.pdf` | Owner or its shop |                                             | A PDF download               |
-| `GET /orders/:id/file` | Its shop | `?download=1` to save instead of open | The file itself. Active orders only |
+| `GET /orders/:id/file` | Owner or its shop | `?download=1` to save instead of open | The file itself. Active orders only |
 
 `POST /orders` is `multipart/form-data` with `file`, `shopId`, `copies` (1 to 50), `colorMode`
 (`bw`, `color`) and optional `sides` (`single`, `double`). The `Idempotency-Key` header must be a
@@ -102,19 +102,32 @@ The shop always comes from the session, never from the URL.
 | Endpoint                                     | Request                                           | Response                                  |
 | -------------------------------------------- | ------------------------------------------------- | ----------------------------------------- |
 | `GET /admin/shops`                           |                                                   | `{ shops }`, each with its `shopkeepers`  |
-| `POST /admin/shops`                          | `{ name, location, maxWaitingOrders?, pricing }`  | 201 `{ shop }`                            |
+| `POST /admin/shops` | `{ name, location, maxWaitingOrders?, pricing }` | 201 `{ shop }` |
+| `PATCH /admin/shops/:id` | Any of `name`, `location`, `maxWaitingOrders`, `pricing`, `closedByAdmin` | `{ shop }` |
 | `GET /admin/shop-requests` | | `{ requests }`, oldest first, at most 100 |
 | `POST /admin/shop-requests/:id/approve` | | 201 `{ shop }`. The shop starts closed |
 | `POST /admin/shop-requests/:id/decline` | | 204 |
 | `POST /admin/shopkeepers`                    | `{ name, email, shopId }`                         | 201 `{ shopkeeper, temporaryPassword }`   |
 | `POST /admin/shopkeepers/:id/reset-password` | | `{ shopkeeper, temporaryPassword }` |
+| `PATCH /admin/shopkeepers/:id/shop` | `{ shopId }` | `{ shopkeeper }`. They must log in again |
+| `GET /admin/users` | `?role=student&blocked=true&q=asha&page=1` | `{ users, page, hasMore }` |
 | `PATCH /admin/users/:id/status` | `{ status: "active" \| "suspended" \| "deactivated" }` | `{ user }` |
+| `GET /admin/orders` | `?from=…&to=…&shopId=…&status=ready&payment=paid&q=asha&page=1` | `{ orders, page, hasMore }` |
+| `GET /admin/orders/summary` | `?from=…&to=…&shopId=…` | `{ summary }` |
 
 `GET /admin/visits` returns `{ visits: { today, last7Days, last30Days, pages: [{ page, count }],
 events: { signup_click, signup_done } } }`. `pages` and `events` cover 30 days, and events are not part
 of the page totals.
 
-Blocking ends the account's sessions at once. Admin accounts cannot be blocked this way.
+`from` and `to` filter by when the order was placed; `to` is exclusive. `summary` is `{ orders, collected,
+paidPaise, unrecordedPaise, shops }`; "unrecorded" was collected without a payment being ticked. Admin
+order lists never hold a file, a file name or a file ID, and `/orders/:id` refuses the admin.
+
+`closedByAdmin: true` also closes the shop. Until it is false again, a shopkeeper who opens it gets
+`SHOP_CLOSED_BY_ADMIN`.
+
+`suspended` means blocked and `deactivated` means removed from the shop; `active` undoes both. Blocking
+ends the account's sessions at once and keeps its orders. Admin accounts cannot be blocked this way.
 
 A temporary password is returned once and only its hash is stored.
 

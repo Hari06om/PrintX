@@ -6,9 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useLiveInterval } from '../context/live.js';
-import { API_URL } from '../config/api.js';
 import { api } from '../services/api.js';
-import { ENDED } from '../utils/statusMeta.js';
 
 export function useOwnShop() {
   return useQuery({
@@ -66,28 +64,6 @@ export function useFindForCollection() {
       }
       const { orders } = await api(`/shop/orders?token=${encodeURIComponent(token)}`);
       return orders[0] ?? null;
-    },
-  });
-}
-
-/**
- * Opens the tab during the click, so pop-up blockers allow it. The order is asked for first, so
- * most problems show as a message here and not as a bare error in the new tab.
- */
-export function useOpenFile() {
-  return useMutation({
-    mutationFn: async (orderId) => {
-      const tab = window.open('', '_blank');
-      try {
-        const { order } = await api(`/orders/${orderId}`);
-        if (ENDED.includes(order.status)) throw new Error('The file was deleted with the order.');
-        if (!tab) throw new Error('Allow pop-ups for this site to open files.');
-        tab.opener = null;
-        tab.location.replace(`${API_URL}/orders/${orderId}/file`);
-      } catch (err) {
-        tab?.close();
-        throw err;
-      }
     },
   });
 }

@@ -54,9 +54,10 @@ export async function receiptPdf(req, res) {
 export async function file(req, res) {
   const { id } = req.params;
   const { stream, mimeType, name } = await orderService.openOrderFile(id, req.user);
-  audit('file.opened', { orderId: id, userId: req.user.id });
   res.attachment(name); // writes the name safely, whatever script it uses
-  if (req.query.download !== '1') {
+  const download = req.query.download === '1';
+  audit(download ? 'file.downloaded' : 'file.opened', { orderId: id, userId: req.user.id });
+  if (!download) {
     res.set('Content-Disposition', res.get('Content-Disposition').replace('attachment', 'inline'));
   }
   res.type(mimeType).set({

@@ -134,7 +134,7 @@ describe('access rules', () => {
       await other.s.get(`/api/orders/${path}`).expect(404);
       await other.k.get(`/api/orders/${path}`).expect(404);
     }
-    await mine.s.get(`/api/orders/${id}/file`).expect(403);
+    await other.s.get(`/api/orders/${id}/file`).expect(404);
     await other.k.get(`/api/orders/${id}/file`).expect(404);
     await request(app).get(`/api/orders/${id}/file`).expect(401);
     const admin = await loginAs(app, await makeUser({ role: 'admin' }));

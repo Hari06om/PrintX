@@ -63,11 +63,11 @@ New to the project? Read sections 1, 2, 4 and 6. Preparing for a technical discu
 
 **How it works.** Every account has one of three roles, and each role gets its own screens:
 
-| Role       | Can do                                                                                                     | How the account is made                                                                  |
-| ---------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Student    | See shops, upload and order, follow the queue, cancel before printing, show the QR code, open receipts     | Public sign-up                                                                           |
-| Shopkeeper | Work through the queue, open files, change statuses, reject with a reason, hand over, change shop settings | By registering a shop that the admin approves, or by the admin with a temporary password |
-| Admin      | Add shops and shopkeepers, reset shopkeeper passwords, see visit totals                                    | By the seed script; there is no screen for this                                          |
+| Role       | Can do                                                                                                                                                                                | How the account is made                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Student    | See shops, upload and order, follow the queue, preview and download their own file while the order is active, cancel before printing, show the QR code, open receipts                 | Public sign-up                                                                           |
+| Shopkeeper | Work through the queue, open files, change statuses, reject with a reason, hand over, change shop settings                                                                            | By registering a shop that the admin approves, or by the admin with a temporary password |
+| Admin      | Add, edit and close shops; add, move and remove shopkeepers; reset their passwords; block accounts; see orders, payments and totals, but never files or their names; see visit totals | By the seed script; there is no screen for this                                          |
 
 **Features in the code**
 
@@ -385,7 +385,7 @@ sequenceDiagram
 3. **Upload.** The browser checks type and size and counts pages for an estimate.
 4. **Place the order.** The server checks everything again, stores the file, and reserves a place and token.
 5. **Follow.** The order page shows the place in the queue and the estimated wait.
-6. **Print.** The shopkeeper opens the file through a short-lived link and presses "Start printing", then "Mark ready".
+6. **Print.** The shopkeeper previews or downloads the file and presses "Start printing", then "Mark ready".
 7. **Collect.** The student shows the QR code. The shopkeeper compares the details, ticks payment and confirms.
 8. **Finish.** The file is deleted. The order and its receipt stay in the student's history.
 
@@ -421,7 +421,7 @@ only(['shopkeeper'], [{ path: '/shop/queue', element: <QueuePage /> }]);
 | `/shops`, `/shops/:id/order`, `/orders`, `/orders/:id` | Student             |
 | `/orders/:id/receipt`                                  | Student, shopkeeper |
 | `/shop/queue`, `/shop/collect`, `/shop/settings`       | Shopkeeper          |
-| `/admin`                                               | Admin               |
+| `/admin`, `/admin/people`, `/admin/orders`             | Admin               |
 
 Someone who is logged in and opens `/` goes straight to the home screen of their role.
 
@@ -629,7 +629,9 @@ sequenceDiagram
 
 5. **Shopkeepers** register their shop at `/register/shop` with their own password. Nothing works until the admin approves the request; then the shop and the account are created together, and the shop starts closed. Declined requests are deleted after 30 days. The admin can also add a shopkeeper directly, with a random temporary password that is shown once and replaced at first login.
 6. **A temporary password** opens nothing but the password change and logout. The API refuses everything else with `PASSWORD_CHANGE_REQUIRED`.
-7. **Blocking.** The admin can set an account to `suspended` or `deactivated` through the API. Its sessions and live connections end at once.
+7. **Blocking.** The admin can block an account (`suspended`) or remove a shopkeeper (`deactivated`). Sessions and live connections end at once, orders and payments stay, and both can be undone under People. Nobody can block an admin or become one on screen.
+8. **Moving** a shopkeeper ends their sessions too, so they see only the new shop.
+9. **Closing a shop** as the admin sets `closedByAdmin`. Its shopkeepers can finish the queue but cannot open it again.
 
 **Technologies.** jsonwebtoken, bcryptjs, cookie-parser, Zod.
 
@@ -641,28 +643,30 @@ sequenceDiagram
 
 **Why it matters.** The app reads and changes all its data through it, so it is the contract between the two sides.
 
-| Endpoint                                                     | Who             | Purpose                                    |
-| ------------------------------------------------------------ | --------------- | ------------------------------------------ |
-| `POST /auth/register`, `/auth/login`, `/auth/logout`         | Public          | Accounts and session                       |
-| `GET /auth/me`, `POST /auth/password`                        | Any user        | Current user, change password              |
-| `GET /shops`, `GET /shops/:id`                               | Any user        | Shops with price, queue and wait           |
-| `POST /orders`                                               | Student         | Place an order (multipart)                 |
-| `GET /orders/my`                                             | Student         | Own orders, 20 per page                    |
-| `PATCH /orders/:id/cancel`                                   | Student         | Cancel before printing                     |
-| `GET /orders/:id`, `…/receipt`, `…/receipt.pdf`              | Student or shop | Order and receipt                          |
-| `GET /orders/:id/file`                                       | Shopkeeper      | The file itself, while the order is active |
-| `GET /shop`, `PATCH /shop`                                   | Shopkeeper      | Own shop and settings                      |
-| `GET /shop/orders`                                           | Shopkeeper      | Queue and search                           |
-| `PATCH /shop/orders/:id/status`                              | Shopkeeper      | Move an order on                           |
-| `POST /shop/orders/verify-qr`                                | Shopkeeper      | Find the order of a scanned code           |
-| `POST /auth/register-shop`                                   | Public          | Ask for a shop account                     |
-| `GET /admin/shop-requests`, `…/:id/approve`, `…/:id/decline` | Admin           | Decide on new shops                        |
-| `GET /admin/shops`, `POST /admin/shops`                      | Admin           | Shops and their people                     |
-| `POST /admin/shopkeepers`, `…/:id/reset-password`            | Admin           | Shopkeeper accounts                        |
-| `PATCH /admin/users/:id/status`                              | Admin           | Block or unblock an account                |
-| `GET /admin/visits`                                          | Admin           | Visit and sign-up totals                   |
-| `POST /visits`                                               | Public          | Add one to a page or sign-up counter       |
-| `GET /health`                                                | Public          | Health check                               |
+| Endpoint                                                              | Who             | Purpose                                      |
+| --------------------------------------------------------------------- | --------------- | -------------------------------------------- |
+| `POST /auth/register`, `/auth/login`, `/auth/logout`                  | Public          | Accounts and session                         |
+| `GET /auth/me`, `POST /auth/password`                                 | Any user        | Current user, change password                |
+| `GET /shops`, `GET /shops/:id`                                        | Any user        | Shops with price, queue and wait             |
+| `POST /orders`                                                        | Student         | Place an order (multipart)                   |
+| `GET /orders/my`                                                      | Student         | Own orders, 20 per page                      |
+| `PATCH /orders/:id/cancel`                                            | Student         | Cancel before printing                       |
+| `GET /orders/:id`, `…/receipt`, `…/receipt.pdf`                       | Student or shop | Order and receipt                            |
+| `GET /orders/:id/file`                                                | Student or shop | The file itself, while the order is active   |
+| `GET /shop`, `PATCH /shop`                                            | Shopkeeper      | Own shop and settings                        |
+| `GET /shop/orders`                                                    | Shopkeeper      | Queue and search                             |
+| `PATCH /shop/orders/:id/status`                                       | Shopkeeper      | Move an order on                             |
+| `POST /shop/orders/verify-qr`                                         | Shopkeeper      | Find the order of a scanned code             |
+| `POST /auth/register-shop`                                            | Public          | Ask for a shop account                       |
+| `GET /admin/shop-requests`, `…/:id/approve`, `…/:id/decline`          | Admin           | Decide on new shops                          |
+| `GET /admin/shops`, `POST /admin/shops`, `PATCH …/:id`                | Admin           | Shops and their people; edit or close a shop |
+| `POST /admin/shopkeepers`, `…/:id/reset-password`, `PATCH …/:id/shop` | Admin           | Shopkeeper accounts; move to another shop    |
+| `GET /admin/users`                                                    | Admin           | Everyone with an account                     |
+| `PATCH /admin/users/:id/status`                                       | Admin           | Block or unblock an account                  |
+| `GET /admin/orders`, `GET /admin/orders/summary`                      | Admin           | Orders, payments and totals, without files   |
+| `GET /admin/visits`                                                   | Admin           | Visit and sign-up totals                     |
+| `POST /visits`                                                        | Public          | Add one to a page or sign-up counter         |
+| `GET /health`                                                         | Public          | Health check                                 |
 
 **How it works.** Order lists fetch 21 rows to show 20. The extra row tells whether there is another page, without counting everything. Every failure has the same shape:
 
@@ -813,7 +817,7 @@ _When the connection drops,_ queries ask every 15 seconds instead. On reconnecti
 
 **What it is.** Checking, storing, sharing and deleting uploaded files.
 
-**Why it matters.** People print certificates and applications. The file should be available only to the chosen shop, and only as long as needed.
+**Why it matters.** People print certificates and applications. The file should be available only to the student and the chosen shop, and only as long as needed.
 
 **How it works**
 
@@ -821,7 +825,7 @@ _When the connection drops,_ queries ask every 15 seconds instead. On reconnecti
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Check     | The browser checks name and size. The server checks that name, declared type and content agree, that a PDF is readable and has no password, and scans for viruses if ClamAV is set up |
 | Store     | Random name, private `authenticated` type in Cloudinary                                                                                                                               |
-| Share     | The API streams the file to a shopkeeper of that shop. No storage link reaches the browser                                                                                            |
+| Share     | The API streams the file to the student who sent it and to the shopkeepers of that shop. The admin gets neither the file nor its name. No storage link reaches the browser            |
 | Delete    | When the order is collected, cancelled, rejected or not collected                                                                                                                     |
 | Forgotten | With `ORDER_EXPIRY_DAYS`, an order nobody touched for that long is closed: Pending and Printing as cancelled, Ready as not collected                                                  |
 | Retry     | A failed deletion of an ended order is tried again at server start and every 6 hours. The file of an active order is never deleted                                                    |
@@ -841,7 +845,7 @@ For development, `STORAGE_DRIVER=local` keeps files on disk. Production refuses 
 
 **Technologies.** multer (in memory), pdf-lib, Cloudinary, Node `crypto`.
 
-**In practice.** The shopkeeper opens the file from the order and it appears in a new tab. The address in that tab works only for a logged-in shopkeeper of that shop, and only until the order ends.
+**In practice.** The shopkeeper opens the file from the order and it appears in a new tab. The address in that tab works only for the student and the logged-in shopkeepers of that shop, and only until the order ends.
 
 ## 16. Collection and receipts
 
@@ -1027,15 +1031,19 @@ const QueuePage = lazy(() => import('./pages/shop/QueuePage.jsx'));
 
 **How it works.** `npm test` runs Vitest on both sides. Backend tests that need data use a real temporary MongoDB with transactions.
 
-| File                      | Covers                                                                                  |
-| ------------------------- | --------------------------------------------------------------------------------------- |
-| `api.test.js`             | Accounts, access rules, orders, the whole journey, lists, settings, admin               |
-| `race.test.js`            | Last place, double clicks, cancel against print, clean-up after failures                |
-| `socket.test.js`          | Socket login and who receives which event                                               |
-| `cors.test.js`            | Only the frontend's address is allowed                                                  |
-| `launch.test.js`          | HTTPS, 404 pages, bot protection, visit counting                                        |
-| `unit.test.js`            | Price, file checks, status rules, schemas, environment, receipt PDF                     |
-| `*.test.js(x)` (frontend) | Order and sign-up forms, file picker, scanner, cookie banner, badges, rules, formatting |
+| File                               | Covers                                                                                  |
+| ---------------------------------- | --------------------------------------------------------------------------------------- |
+| `api.test.js`                      | Accounts, access rules, orders, the whole journey, lists, settings, admin               |
+| `permissions.test.js`              | Every route with every role. A new route without a rule fails                           |
+| `admin.test.js`                    | People, moving and removing shopkeepers, closing shops, order list and totals           |
+| `session.test.js`                  | Blocked accounts, ended sessions, temporary passwords                                   |
+| `files.test.js`, `storage.test.js` | Opening files, cleanup, upload rules, virus scan, storage failures                      |
+| `race.test.js`                     | Last place, double clicks, cancel against print, clean-up after failures                |
+| `socket.test.js`                   | Socket login and who receives which event                                               |
+| `cors.test.js`                     | Only the frontend's address is allowed                                                  |
+| `launch.test.js`                   | HTTPS, 404 pages, bot protection, visit counting                                        |
+| `unit.test.js`                     | Price, file checks, status rules, schemas, environment, receipt PDF                     |
+| `*.test.js(x)` (frontend)          | Order and sign-up forms, file picker, scanner, cookie banner, badges, rules, formatting |
 
 ```js
 const results = await Promise.allSettled([place(a, shop), place(b, shop)]);
@@ -1072,10 +1080,9 @@ The free service sleeps after 15 minutes. Open the site a few minutes before a d
 ### Known limitations
 
 - Malware or another person at the shop computer can see an opened file.
-- Blocking an account has no screen yet, only an API call.
 - Emails are not verified, and students cannot reset a forgotten password themselves.
 - Without `CLAMAV_HOST`, uploads are not scanned. Even a scan finds only known malware.
-- Without `ORDER_EXPIRY_DAYS`, the files of forgotten orders are kept until someone ends the order.
+- Automatic closing is off until `ORDER_EXPIRY_DAYS` is set, 7 is recommended. Until then the files of forgotten orders are kept.
 - Rate limits reset when the server restarts.
 - The visit counter is public, so a script can inflate the visit and sign-up numbers up to its rate limit.
 - Login attempts have no limit per network address alone, so a script that changes the email each time is not slowed down.

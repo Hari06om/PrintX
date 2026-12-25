@@ -1,4 +1,4 @@
-import { ListOrdered, ReceiptText, ScanLine, Settings, Store } from 'lucide-react';
+import { ListOrdered, ReceiptText, ScanLine, Settings, Store, Users } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { homeOf, useAuth } from '../../context/auth.js';
 import { useOwnShop } from '../../hooks/useShopQueue.js';
@@ -17,7 +17,11 @@ const TABS = {
     { to: '/shop/collect', label: 'Collect', icon: ScanLine },
     { to: '/shop/settings', label: 'Settings', icon: Settings },
   ],
-  admin: [{ to: '/admin', label: 'All shops', icon: Store }],
+  admin: [
+    { to: '/admin', label: 'All shops', icon: Store, end: true }, // not marked on the pages below it
+    { to: '/admin/people', label: 'People', icon: Users },
+    { to: '/admin/orders', label: 'Orders', icon: ReceiptText },
+  ],
 };
 
 /** The same frame for every role. Below 640 px the links become tabs at the bottom. */
@@ -49,6 +53,7 @@ function Frame({ tabs, children }) {
               <NavLink
                 key={tab.to}
                 to={tab.to}
+                end={tab.end}
                 className={`${navLinkClass} border-b-2 border-transparent aria-[current=page]:rounded-none aria-[current=page]:border-ink`}
               >
                 <TabLabel {...tab} />
@@ -92,6 +97,7 @@ function BottomTabs({ tabs }) {
         <NavLink
           key={tab.to}
           to={tab.to}
+          end={tab.end}
           className="flex h-16 flex-1 flex-col items-center justify-center gap-1 text-sm font-medium text-muted aria-[current=page]:font-bold aria-[current=page]:text-ink"
         >
           <Icon className="size-5" aria-hidden="true" />

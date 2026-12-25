@@ -11,7 +11,7 @@ export function PrivacyPage() {
     <LegalPage
       title="Privacy policy"
       description="What PrintX stores about you and your files, who can see it, and when it is deleted."
-      updated="25 December 2026"
+      updated="26 December 2026"
       intro="PrintX keeps what it needs to print your order. It shows no adverts and does not sell your data."
     >
       <LegalSection title="What we store">
@@ -21,6 +21,7 @@ export function PrivacyPage() {
             'If you register a shop: its name, location and prices, and your name, email and hashed password, until the campus admin decides. A declined request is deleted after 30 days.',
             'Your orders: file name, page count, print options, price, token, payment status, and the time of each step.',
             'Your file, but only while the order is active.',
+            'If the admin blocks your account: that it is blocked. Your past orders and payments stay as a record.',
           ]}
         />
       </LegalSection>
@@ -35,8 +36,10 @@ export function PrivacyPage() {
       <LegalSection title="Who can see it">
         <BulletList
           items={[
+            'You can open and download your own file while the order is active.',
             'The shop you choose sees your name, your order and your file. Other shops and students cannot.',
-            'The campus admin manages shops and shopkeepers, sees requests for new shops, and has no screen for student orders or files.',
+            'The campus admin manages shops and accounts. They see your name, email, orders and payments, but not your files or file names.',
+            'The server log notes which account opened or downloaded a file and when, without your name or the file name.',
             'Our hosting providers store the data for us: Render runs the site, MongoDB Atlas holds accounts and orders, and Cloudinary holds files.',
           ]}
         />

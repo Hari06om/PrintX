@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { CollectionQr } from '../../components/orders/CollectionQr.jsx';
+import { FileButtons } from '../../components/orders/FileButtons.jsx';
 import { StatusTimeline } from '../../components/orders/StatusTimeline.jsx';
 import { StatusBadge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -106,6 +107,7 @@ function OrderDetails({ order }) {
           ]}
         />
       </Card>
+      <FileButtons order={order} />
       <Link to={`/orders/${order.id}/receipt`} className={buttonClass('secondary')}>
         View receipt
       </Link>

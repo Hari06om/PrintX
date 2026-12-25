@@ -1,11 +1,11 @@
-import { ExternalLink, ReceiptText, X } from 'lucide-react';
+import { ReceiptText, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useOrder } from '../../hooks/useOrders.js';
-import { useOpenFile, useUpdateStatus } from '../../hooks/useShopQueue.js';
+import { useUpdateStatus } from '../../hooks/useShopQueue.js';
 import { colorLabel, formatMoney, plural, sidesLabel } from '../../utils/format.js';
 import { notifyError } from '../../utils/notify.js';
-import { ENDED } from '../../utils/statusMeta.js';
+import { FileButtons } from '../orders/FileButtons.jsx';
 import { StatusTimeline } from '../orders/StatusTimeline.jsx';
 import { StatusBadge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
@@ -65,9 +65,7 @@ export function OrderPanel({ orderId, onClose }) {
 
 function PanelBody({ order }) {
   const [modal, setModal] = useState(null);
-  const openFile = useOpenFile();
   const update = useUpdateStatus();
-  const ended = ENDED.includes(order.status);
   const canReject = ['pending', 'printing'].includes(order.status);
 
   return (
@@ -91,18 +89,7 @@ function PanelBody({ order }) {
       />
       <div className="grid gap-2">
         <NextStep order={order} />
-        {ended ? (
-          <p className="text-sm text-muted">The file was deleted when this order ended.</p>
-        ) : (
-          <Button
-            variant="secondary"
-            busy={openFile.isPending}
-            onClick={() => openFile.mutate(order.id, { onError: notifyError })}
-          >
-            <ExternalLink className="size-4" aria-hidden="true" /> Open{' '}
-            {/\.pdf$/i.test(order.fileName) ? 'PDF' : 'photo'}
-          </Button>
-        )}
+        <FileButtons order={order} />
         <Link to={`/orders/${order.id}/receipt`} className={buttonClass('secondary')}>
           <ReceiptText className="size-4" aria-hidden="true" /> View receipt
         </Link>

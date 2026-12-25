@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { AppError } from './utils/AppError.js';
-import { ACCOUNT_STATUSES } from './models/User.js';
+import { ACCOUNT_STATUSES, ROLES } from './models/User.js';
 import { STATUSES, WAITING } from './models/Order.js';
 import { EVENTS } from './services/visit.service.js';
 
@@ -86,6 +86,16 @@ export const newShopSchema = z.object({
   maxWaitingOrders: waitingLimit.default(20),
   pricing,
 });
+export const adminShopSchema = z
+  .object({
+    name: shopName,
+    location: shopLocation,
+    maxWaitingOrders: waitingLimit,
+    pricing: pricing.partial(),
+    closedByAdmin: z.boolean(),
+  })
+  .partial();
+export const moveShopkeeperSchema = z.object({ shopId: objectId });
 export const newShopkeeperSchema = z.object({ name: personName, email, shopId: objectId });
 
 export const accountStatusSchema = z.object({ status: z.enum(ACCOUNT_STATUSES) });
@@ -95,19 +105,36 @@ export const visitSchema = z.union([
   z.strictObject({ event: z.enum(EVENTS) }),
 ]);
 
+const statusList = z
+  .string()
+  .transform((s) => s.split(','))
+  .pipe(z.array(z.enum(STATUSES)));
 export const shopListQuery = z.object({ open: z.enum(['true', 'false']).optional() });
 export const myOrdersQuery = z.object({ page, group: z.enum(['active', 'past']).optional() });
 export const shopOrdersQuery = z.object({
   page,
-  status: z
-    .string()
-    .transform((s) => s.split(','))
-    .pipe(z.array(z.enum(STATUSES)))
-    .optional(),
+  status: statusList.optional(),
   token: z.coerce.number().int().min(1).optional(),
   q: z.string().trim().max(60).optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
+});
+export const orderSummaryQuery = z.object({
+  shopId: objectId.optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+});
+export const adminOrdersQuery = orderSummaryQuery.extend({
+  page,
+  status: statusList.optional(),
+  payment: z.enum(['paid', 'unpaid']).optional(),
+  q: z.string().trim().max(60).optional(),
+});
+export const usersQuery = z.object({
+  page,
+  role: z.enum(ROLES).optional(),
+  blocked: z.literal('true').optional(),
+  q: z.string().trim().max(60).optional(),
 });
 export const DEFAULT_QUEUE_STATUSES = WAITING;
 

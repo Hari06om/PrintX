@@ -52,3 +52,20 @@ export function Input({ label, help, error, icon, className = '', ...props }) {
     </Field>
   );
 }
+
+/** options: [value, label] pairs */
+export function Select({ label, help, error, options, className = '', ...props }) {
+  return (
+    <Field label={label} help={help} error={error}>
+      {(field) => (
+        <select {...field} {...props} className={`${inputClass} ${className}`}>
+          {options.map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  );
+}

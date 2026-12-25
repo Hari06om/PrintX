@@ -10,7 +10,6 @@ router.use(requireAuth);
 router.param('id', checkId);
 
 const student = requireRole('student');
-const shopkeeper = requireRole('shopkeeper');
 const either = requireRole('student', 'shopkeeper');
 
 // The order matters: check the user before accepting 10 MB from them.
@@ -27,6 +26,6 @@ router.get('/:id', either, orders.getOne);
 router.patch('/:id/cancel', student, orders.cancel);
 router.get('/:id/receipt', either, orders.receipt);
 router.get('/:id/receipt.pdf', either, orders.receiptPdf);
-router.get('/:id/file', shopkeeper, fileLimiter, orders.file);
+router.get('/:id/file', either, fileLimiter, orders.file);
 
 export default router;

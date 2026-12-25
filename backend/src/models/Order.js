@@ -56,5 +56,6 @@ orderSchema.index({ shopId: 1, tokenNumber: 1 }, { unique: true }); // no duplic
 orderSchema.index({ studentId: 1, requestId: 1 }, { unique: true }); // no double order
 orderSchema.index({ collectionCode: 1 }, { unique: true }); // QR lookup
 orderSchema.index({ shopId: 1, endedAt: -1 }); // finished orders
+orderSchema.index({ createdAt: -1 }); // the admin's order list
 
 export const Order = model('Order', orderSchema);

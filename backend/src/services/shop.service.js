@@ -48,12 +48,23 @@ function flatten(changes) {
 }
 
 export async function updateShop(id, changes) {
-  const shop = await Shop.findByIdAndUpdate(
-    id,
+  const filter = { _id: id };
+  // Part of the query, so opening cannot slip in while the admin closes the shop.
+  if (changes.isOpen) filter.closedByAdmin = { $ne: true };
+  const shop = await Shop.findOneAndUpdate(
+    filter,
     { $set: flatten(changes) }, // counters are not in the schema, so never written here
     { returnDocument: 'after', runValidators: true },
   );
-  if (!shop) throw new AppError(404, 'NOT_FOUND', 'Shop not found.');
+  if (!shop) {
+    throw (await Shop.exists({ _id: id }))
+      ? new AppError(
+          403,
+          'SHOP_CLOSED_BY_ADMIN',
+          'The campus admin closed this shop. Ask them first.',
+        )
+      : new AppError(404, 'NOT_FOUND', 'Shop not found.');
+  }
   await emitShopChanged(shop.id);
   return toShopView(shop);
 }
