@@ -1,0 +1,123 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+
+  --color-ink: #142b4a;
+  --color-brand: #2463a6;
+  --color-brand-strong: #1d5490;
+  --color-brand-soft: #eaf2fa;
+  --color-link: #2463a6;
+  --color-paper: #f4f7fb;
+  --color-surface: #ffffff;
+  --color-body: #263445;
+  --color-muted: #5b6573;
+  --color-line: #d7dee8;
+  --color-field: #8693a5;
+  --color-sidebar: #142b4a;
+  --color-danger: #a12622;
+  --color-danger-soft: #fbebea;
+  --color-ready: #18794e;
+  --color-ready-soft: #e7f4ec;
+  --color-wait: #8a4b00;
+  --color-wait-soft: #fcf1e3;
+  --color-print: #1d5490;
+  --color-done: #4b5766;
+  --color-done-soft: #eceff3;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+
+  --text-token: 48px;
+  --text-token--line-height: 52px;
+  --text-title: 24px;
+  --text-title--line-height: 32px;
+  --text-section: 18px;
+  --text-section--line-height: 26px;
+}
+
+/* Dark mode is a second set of the same tokens. The receipt and QR code stay readable in both. */
+@media not print {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-ink: #eaf0f8;
+    --color-brand: #2f74bd;
+    --color-brand-strong: #3b82cc;
+    --color-brand-soft: #1b3350;
+    --color-link: #86b8ee;
+    --color-paper: #0d1726;
+    --color-surface: #15233a;
+    --color-body: #d3dce8;
+    --color-muted: #9dabbd;
+    --color-line: #2a3b55;
+    --color-field: #6f8099;
+    --color-sidebar: #0a1220;
+    --color-danger: #ff9d97;
+    --color-danger-soft: #40201f;
+    --color-ready: #7fd6a8;
+    --color-ready-soft: #143828;
+    --color-wait: #f2bd7a;
+    --color-wait-soft: #3c2a12;
+    --color-print: #9cc8f5;
+    --color-done: #b8c4d3;
+    --color-done-soft: #24344c;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-body);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  button,
+  [type='checkbox'],
+  [type='radio'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes count-changed {
+  from {
+    background: var(--color-brand-soft);
+    color: var(--color-link);
+  }
+}
+.count-changed {
+  animation: count-changed 1.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* The receipt prints alone */
+@media print {
+  nav,
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: white;
+  }
+}
