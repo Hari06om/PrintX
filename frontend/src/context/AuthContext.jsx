@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo } from 'react';
-import { StartScreen } from '../components/layout/StartScreen.jsx';
 import { api, setSessionEndHandler } from '../services/api.js';
 import { AuthContext } from './auth.js';
 
@@ -42,6 +41,9 @@ export function AuthProvider({ children }) {
     };
     return {
       user,
+      loading: isPending,
+      error: data ? null : error,
+      retry: refetch,
       login: (body) => send('/auth/login', body),
       register: (body) => send('/auth/register', body),
       changePassword: (body) => send('/auth/password', body),
@@ -50,8 +52,7 @@ export function AuthProvider({ children }) {
         setUser(null);
       },
     };
-  }, [user, setUser]);
+  }, [user, data, error, isPending, refetch, setUser]);
 
-  if (isPending || (error && !data)) return <StartScreen error={error} onRetry={refetch} />;
   return <AuthContext value={value}>{children}</AuthContext>;
 }

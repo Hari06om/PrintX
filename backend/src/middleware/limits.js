@@ -18,6 +18,21 @@ export const loginLimiter = rateLimit({
       .toLowerCase()}`,
 });
 
+// High enough for a class on campus Wi-Fi, low enough to stop a script.
+export const signUpLimiter = rateLimit({
+  ...common,
+  windowMs: 60 * 60 * 1000,
+  limit: 60,
+  keyGenerator: (req) => ipKeyGenerator(req.ip),
+});
+
+export const visitLimiter = rateLimit({
+  ...common,
+  windowMs: 10 * 60 * 1000,
+  limit: 1000,
+  keyGenerator: (req) => ipKeyGenerator(req.ip),
+});
+
 // These two run after requireAuth.
 export const passwordLimiter = rateLimit({
   ...common,

@@ -20,11 +20,11 @@ Every error has one shape. The app reacts to `code`; people read `message`.
 | ---- | ------------------------------------------------------------------------------------------ |
 | 400  | `BAD_JSON`, `BAD_UPLOAD`, `BAD_REQUEST`                                                    |
 | 401  | `UNAUTHENTICATED`, `BAD_CREDENTIALS`                                                       |
-| 403  | `FORBIDDEN`, `BAD_ORIGIN`, `WRONG_SHOP`                                                    |
+| 403  | `FORBIDDEN`, `BAD_ORIGIN`, `WRONG_SHOP`, `HTTPS_REQUIRED`                                                    |
 | 404  | `NOT_FOUND`: missing, or not yours                                                         |
 | 409  | `SHOP_UNAVAILABLE`, `ACTIVE_LIMIT`, `INVALID_TRANSITION`, `NOT_READY`, `EMAIL_TAKEN`       |
 | 413  | `FILE_TOO_LARGE`                                                                           |
-| 422  | `VALIDATION`, `NOT_A_PDF`, `NOT_AN_IMAGE`, `PDF_LOCKED`, `PDF_UNREADABLE`, `OPTION_UNAVAILABLE` |
+| 422  | `VALIDATION`, `NOT_A_PDF`, `NOT_AN_IMAGE`, `PDF_LOCKED`, `PDF_UNREADABLE`, `OPTION_UNAVAILABLE`, `SPAM_CHECK` |
 | 429  | `TOO_MANY_REQUESTS`                                                                        |
 | 5xx  | `INTERNAL` (500), `STORAGE_FAILED` (502)                                                   |
 
@@ -92,11 +92,16 @@ The shop always comes from the session, never from the URL.
 | `POST /admin/shopkeepers`                    | `{ name, email, shopId }`                         | 201 `{ shopkeeper, temporaryPassword }`   |
 | `POST /admin/shopkeepers/:id/reset-password` |                                                   | `{ shopkeeper, temporaryPassword }`       |
 
+`GET /admin/visits` returns `{ visits: { today, last7Days, last30Days, pages: [{ page, count }] } }`.
+
 A temporary password is returned once and only its hash is stored.
 
 ## System and live events
 
 `GET /health` returns `{ "ok": true }`.
+
+`POST /visits` with `{ page }` adds one to that page's count for today and returns 204. The app calls it
+only after the visitor allows counting.
 
 Socket.io runs on the backend's address. The server picks the rooms from the session and the browser
 sends no events. Each event means "something changed": the app then reads the API again.

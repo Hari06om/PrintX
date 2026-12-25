@@ -1,10 +1,8 @@
-import { useEffect } from 'react';
+import { usePageMeta } from '../../hooks/usePageMeta.js';
 
 /** The one page title. It also names the browser tab. */
 export function PageHeader({ title, subtitle, children }) {
-  useEffect(() => {
-    document.title = `${title} · PrintX`;
-  }, [title]);
+  usePageMeta(title);
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">

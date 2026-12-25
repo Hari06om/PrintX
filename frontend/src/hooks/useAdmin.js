@@ -8,6 +8,12 @@ export function useAdminShops() {
   });
 }
 
+export const useVisits = () =>
+  useQuery({
+    queryKey: ['visits'],
+    queryFn: () => api('/admin/visits').then((r) => r.visits),
+  });
+
 function useAdminMutation(mutationFn) {
   const queryClient = useQueryClient();
   return useMutation({

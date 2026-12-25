@@ -29,6 +29,7 @@ export function RegisterPage() {
   return (
     <AuthCard
       title="Create a student account"
+      description="Create a free PrintX account and order campus printouts from your phone."
       footer={
         <>
           Have an account?{' '}
@@ -60,6 +61,24 @@ export function RegisterPage() {
           error={errors.password?.message}
           {...register('password', newPasswordRules)}
         />
+        {/* A trap for bots: people never see or reach this field. The server checks it. */}
+        <div aria-hidden="true" className="absolute -left-[9999px]">
+          <label>
+            Leave this empty
+            <input type="text" tabIndex={-1} autoComplete="off" {...register('subject')} />
+          </label>
+        </div>
+        <p className="text-sm text-muted">
+          By creating an account you agree to the{' '}
+          <Link to="/terms" className="text-link underline">
+            terms
+          </Link>{' '}
+          and the{' '}
+          <Link to="/privacy" className="text-link underline">
+            privacy policy
+          </Link>
+          .
+        </p>
         <Button type="submit" busy={isSubmitting}>
           Create account
         </Button>

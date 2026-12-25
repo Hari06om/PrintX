@@ -20,6 +20,9 @@ const schema = z
   })
   .superRefine((env, ctx) => {
     const issue = (key, message) => ctx.addIssue({ code: 'custom', path: [key], message });
+    if (env.NODE_ENV === 'production' && !/^https:|^http:\/\/localhost(:|$)/.test(env.APP_ORIGIN)) {
+      issue('APP_ORIGIN', 'must start with https:// in production');
+    }
     if (env.STORAGE_DRIVER === 'cloudinary' && !env.CLOUDINARY_URL) {
       issue('CLOUDINARY_URL', 'is required');
     }

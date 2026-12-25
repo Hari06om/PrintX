@@ -71,6 +71,8 @@ export const newShopSchema = z.object({
 });
 export const newShopkeeperSchema = z.object({ name: personName, email, shopId: objectId });
 
+export const visitSchema = z.object({ page: z.string().min(1).max(200) });
+
 export const shopListQuery = z.object({ open: z.enum(['true', 'false']).optional() });
 export const myOrdersQuery = z.object({ page, group: z.enum(['active', 'past']).optional() });
 export const shopOrdersQuery = z.object({

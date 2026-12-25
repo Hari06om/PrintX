@@ -12,8 +12,3 @@ export function GuestRoute() {
   const { user } = useAuth();
   return user ? <Navigate to={homeOf(user)} replace /> : <Outlet />;
 }
-
-export function HomeRedirect() {
-  const { user } = useAuth();
-  return <Navigate to={homeOf(user)} replace />;
-}

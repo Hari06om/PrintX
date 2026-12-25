@@ -22,12 +22,6 @@ function LiveShell({ user }) {
   const Layout = user.role === 'shopkeeper' ? ShopLayout : StudentLayout;
   return (
     <LiveContext value={live}>
-      <a
-        href="#main"
-        className="no-print sr-only z-50 rounded-control bg-surface focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:p-3"
-      >
-        Skip to content
-      </a>
       {!online && (
         <p
           role="status"
