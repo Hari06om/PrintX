@@ -1,0 +1,138 @@
+import { useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
+import { CollectionQr } from '../../components/orders/CollectionQr.jsx';
+import { StatusTimeline } from '../../components/orders/StatusTimeline.jsx';
+import { StatusBadge } from '../../components/ui/Badge.jsx';
+import { Button } from '../../components/ui/Button.jsx';
+import { Card } from '../../components/ui/Card.jsx';
+import { DetailList } from '../../components/ui/DetailList.jsx';
+import { ConfirmModal } from '../../components/ui/Modal.jsx';
+import { PageHeader } from '../../components/ui/PageHeader.jsx';
+import { ErrorState, SkeletonList } from '../../components/ui/States.jsx';
+import { buttonClass } from '../../components/ui/styles.js';
+import { useCancelOrder, useOrder } from '../../hooks/useOrders.js';
+import {
+  colorLabel,
+  formatDateTime,
+  formatMoney,
+  formatOrdinal,
+  plural,
+  sidesLabel,
+} from '../../utils/format.js';
+import { notifyError, notifySuccess } from '../../utils/notify.js';
+import { paymentLabel } from '../../utils/statusMeta.js';
+
+export function OrderPage() {
+  const { id } = useParams();
+  const { data: order, error, refetch } = useOrder(id);
+  let content;
+  if (order) content = <OrderDetails order={order} />;
+  else if (error?.status === 404) {
+    content = <ErrorState error={{ message: 'We could not find this order.' }} />;
+  } else if (error) content = <ErrorState error={error} onRetry={refetch} />;
+  else content = <SkeletonList label="Loading the order" className="h-32" />;
+  return (
+    <div className="mx-auto max-w-[560px]">
+      <PageHeader title={order ? `Order ${order.tokenNumber}` : 'Order'} />
+      {content}
+    </div>
+  );
+}
+
+function OrderDetails({ order }) {
+  const estimate = useLocation().state?.estimatePaise;
+  const priceChanged = Boolean(estimate) && estimate !== order.totalPricePaise;
+  return (
+    <div className="grid grid-cols-1 gap-4">
+      <div className="flex items-start justify-between gap-4" aria-live="polite">
+        <div>
+          <p className="text-muted">Your token</p>
+          <p className="text-token font-bold text-ink tabular-nums">{order.tokenNumber}</p>
+        </div>
+        <StatusBadge status={order.status} forStudent />
+      </div>
+
+      {priceChanged && (
+        <p role="status" className="rounded-card bg-wait-soft p-4 text-wait">
+          The final price is {formatMoney(order.totalPricePaise)}, not the estimated{' '}
+          {formatMoney(estimate)}, because the shop&apos;s count or rate was different.
+        </p>
+      )}
+      {order.queuePosition && (
+        <Card>
+          <p className="text-section font-semibold text-ink">
+            You are {formatOrdinal(order.queuePosition)} in the queue
+          </p>
+          <p className="text-muted">
+            About {order.estimatedWaitMinutes} min. This updates by itself.
+          </p>
+        </Card>
+      )}
+      {order.collectionCode && (
+        <CollectionQr code={order.collectionCode} shopName={order.shop.name} />
+      )}
+      {order.status === 'rejected' && (
+        <div className="rounded-card bg-danger-soft p-4 text-danger">
+          <p className="font-semibold">The shop could not print this order</p>
+          <p className="mt-1 wrap-anywhere">{order.rejectionReason}</p>
+          <Link to={`/shops/${order.shopId}/order`} className={buttonClass('secondary', 'mt-3')}>
+            Order again
+          </Link>
+        </div>
+      )}
+
+      <Card>
+        <StatusTimeline status={order.status} history={order.statusHistory} />
+      </Card>
+      <Card>
+        <h2 className="mb-3 text-section font-semibold text-ink">Print details</h2>
+        <DetailList
+          rows={[
+            ['Shop', order.shop.name],
+            ['Location', order.shop.location],
+            ['File', order.fileName],
+            ['Pages × copies', `${order.pageCount} × ${order.copies}`],
+            ['Print', `${colorLabel(order.options.colorMode)}, ${sidesLabel(order.options.sides)}`],
+            ['Price', formatMoney(order.totalPricePaise)],
+            ['Payment', paymentLabel(order, formatDateTime)],
+          ]}
+        />
+      </Card>
+      <Link to={`/orders/${order.id}/receipt`} className={buttonClass('secondary')}>
+        View receipt
+      </Link>
+      {order.status === 'pending' && <CancelOrder order={order} />}
+    </div>
+  );
+}
+
+function CancelOrder({ order }) {
+  const [asking, setAsking] = useState(false);
+  const cancel = useCancelOrder(order.id);
+  return (
+    <>
+      <Button variant="danger" onClick={() => setAsking(true)}>
+        Cancel order
+      </Button>
+      {asking && (
+        <ConfirmModal
+          title="Cancel this order?"
+          confirmLabel="Cancel order"
+          cancelLabel="Keep order"
+          busy={cancel.isPending}
+          onClose={() => setAsking(false)}
+          onConfirm={() =>
+            cancel.mutate(undefined, {
+              onSuccess: () => notifySuccess('Order cancelled. The file was deleted.'),
+              onError: notifyError,
+              onSettled: () => setAsking(false),
+            })
+          }
+        >
+          You lose your place in the queue, and the {plural(order.pageCount, 'page')} you uploaded
+          will be deleted.
+        </ConfirmModal>
+      )}
+    </>
+  );
+}
