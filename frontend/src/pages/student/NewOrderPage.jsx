@@ -86,7 +86,7 @@ function OrderForm({ shop }) {
       className="mx-auto max-w-[560px] max-sm:pb-20 lg:max-w-none"
     >
       <PageHeader title="New order" subtitle={`${shop.name}, ${shop.location}`} />
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-8">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-15">
         <div className="grid grid-cols-1 gap-6">
           <Controller
             name="file"
@@ -138,7 +138,7 @@ function OrderForm({ shop }) {
             />
           )}
         </div>
-        <div className="grid gap-4 lg:max-w-sm">
+        <div className="grid gap-5">
           <PriceSummary
             pageCount={pageCount}
             counting={Boolean(file) && pages.isFetching}
@@ -147,7 +147,7 @@ function OrderForm({ shop }) {
             estimatePaise={estimatePaise}
           />
           {(failure || unavailable) && (
-            <div role="alert" className="rounded-card bg-danger-soft p-4 text-danger">
+            <div role="alert" className="rounded-card bg-danger-soft p-5 text-danger">
               <p>
                 {unavailable
                   ? `${shop.accepting ? 'This shop is now full or closed' : shopState(shop).reason}. Choose another shop.`
@@ -165,7 +165,7 @@ function OrderForm({ shop }) {
               )}
             </div>
           )}
-          <div className="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(65px+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:border-t max-sm:border-line max-sm:bg-surface max-sm:p-3">
+          <div className="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(65px+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:border-t max-sm:border-line max-sm:bg-paper max-sm:p-3">
             <Button
               type="submit"
               className="w-full"

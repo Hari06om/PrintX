@@ -1,12 +1,10 @@
 import { useCallback, useDeferredValue, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { LiveBadge } from '../../components/layout/LiveBadge.jsx';
 import { OrderPanel } from '../../components/shop/OrderPanel.jsx';
 import { QueueTable } from '../../components/shop/QueueTable.jsx';
 import { shopState } from '../../components/shop/shopState.js';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
-import { Card } from '../../components/ui/Card.jsx';
 import { Input } from '../../components/ui/Field.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { EmptyState, ErrorState, LoadMore, SkeletonList } from '../../components/ui/States.jsx';
@@ -63,27 +61,26 @@ export default function QueuePage() {
   return (
     <>
       <PageHeader title={shop?.name ?? 'Queue'}>
-        <div className="flex gap-2">
-          <span className="hidden sm:block">
-            <LiveBadge />
-          </span>
-          {state && (
-            <Badge icon={state.icon} className={state.className}>
-              {state.label}
-            </Badge>
-          )}
-        </div>
+        {state && (
+          <Badge icon={state.icon} className={state.className}>
+            {state.label}
+          </Badge>
+        )}
       </PageHeader>
       <Counters counts={orders.data?.counts} limit={shop?.maxWaitingOrders} />
 
-      <div role="group" aria-label="Show orders" className="mb-4 flex border-b border-line">
+      <div
+        role="group"
+        aria-label="Show orders"
+        className="mb-6 flex w-fit rounded-control bg-surface p-1 max-sm:w-full"
+      >
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             aria-pressed={t.id === tab.id}
             onClick={() => setParam('tab', t.id === 'waiting' ? null : t.id)}
-            className="-mb-px min-h-11 border-b-3 border-transparent px-4 font-semibold text-muted hover:text-link aria-pressed:border-brand aria-pressed:text-link"
+            className="min-h-11 rounded-control px-3 font-medium text-ink hover:bg-brand-soft aria-pressed:bg-brand aria-pressed:text-on-brand max-sm:flex-auto max-sm:text-sm sm:px-6"
           >
             {t.label}
           </button>
@@ -118,19 +115,19 @@ export default function QueuePage() {
 
 function Counters({ counts, limit }) {
   const items = [
-    { value: counts?.waiting, label: `of ${limit ?? '–'} waiting` },
-    { value: counts?.printing, label: 'printing' },
-    { value: counts?.ready, label: 'ready to collect' },
+    { value: counts?.waiting, label: `of ${limit ?? '–'} waiting`, colour: 'bg-surface text-ink' },
+    { value: counts?.printing, label: 'printing', colour: 'bg-tan text-black' },
+    { value: counts?.ready, label: 'ready to collect', colour: 'bg-mint text-mint-ink' },
   ];
   return (
-    <ul className="mb-6 grid grid-cols-3 gap-2 sm:gap-4">
-      {items.map(({ value, label }) => (
-        <Card as="li" key={label} className="!p-3 sm:!p-4">
-          <span className="text-[32px] leading-10 font-bold text-ink tabular-nums">
+    <ul className="mb-6 grid grid-cols-3 gap-2 sm:gap-5">
+      {items.map(({ value, label, colour }) => (
+        <li key={label} className={`rounded-tile p-4 sm:rounded-card sm:p-7.5 ${colour}`}>
+          <span className="block font-serif text-hero leading-none tabular-nums">
             {value ?? '–'}
           </span>{' '}
-          <span className="max-sm:block max-sm:text-sm">{label}</span>
-        </Card>
+          <span className="max-sm:text-sm">{label}</span>
+        </li>
       ))}
     </ul>
   );

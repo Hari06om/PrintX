@@ -20,7 +20,7 @@ export function PasswordInput({ label, help, error, ...props }) {
             type="button"
             onClick={() => setShown((s) => !s)}
             aria-label={shown ? 'Hide password' : 'Show password'}
-            className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-control text-muted hover:text-ink"
+            className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-control text-on-input/70 hover:text-on-input"
           >
             <Icon className="size-5" aria-hidden="true" />
           </button>

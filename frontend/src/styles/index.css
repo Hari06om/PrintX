@@ -1,77 +1,187 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource/instrument-serif/400.css';
 
-/* Shown until Inter arrives. It takes the same space, so the page does not jump. */
 @font-face {
-  font-family: 'Inter Fallback';
-  src: local('Arial'), local('Roboto');
-  size-adjust: 107%;
-  ascent-override: 90%;
-  descent-override: 22.5%;
-  line-gap-override: 0%;
+  font-family: 'Satoshi';
+  src: url('../assets/fonts/satoshi-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('../assets/fonts/satoshi-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('../assets/fonts/satoshi-700.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: swap;
 }
 
 @theme {
-  --font-sans: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+  /* The device font draws the few signs Satoshi does not have, such as the rupee sign. */
+  --font-sans: 'Satoshi', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', 'Times New Roman', serif;
 
-  --color-ink: #142b4a;
-  --color-brand: #2463a6;
-  --color-brand-strong: #1d5490;
-  --color-brand-soft: #eaf2fa;
-  --color-link: #2463a6;
-  --color-paper: #f4f7fb;
-  --color-surface: #ffffff;
-  --color-body: #263445;
-  --color-muted: #5b6573;
-  --color-line: #d7dee8;
-  --color-field: #8693a5;
-  --color-sidebar: #142b4a;
-  --color-danger: #a12622;
-  --color-danger-soft: #fbebea;
-  --color-ready: #18794e;
-  --color-ready-soft: #e7f4ec;
-  --color-wait: #8a4b00;
-  --color-wait-soft: #fcf1e3;
-  --color-print: #1d5490;
-  --color-done: #4b5766;
-  --color-done-soft: #eceff3;
+  --color-ink: #000000;
+  --color-body: #1f1d1a;
+  --color-muted: #5f5b54;
+  --color-paper: #fff8ed;
+  --color-surface: #f2e8d8;
+  --color-input: #f2e8d8; /* the panels below swap it, so a field always stands out */
+  --color-on-input: #000000;
+  --color-line: rgb(0 0 0 / 0.1);
+  --color-field: #8a8172;
+  --color-brand: #000000;
+  --color-brand-strong: #3d3d3d;
+  --color-on-brand: #ffffff;
+  --color-brand-soft: #e6d9c3;
+  --color-link: #4d5b42;
 
-  --radius-control: 8px;
-  --radius-card: 12px;
+  --color-danger: #9c231d;
+  --color-danger-soft: #fbe0da;
+  --color-error: #9c231d;
+  --color-ready: #3f5233;
+  --color-ready-soft: #e6ffd1;
+  --color-wait: #7a4300;
+  --color-wait-soft: #ffe6bd;
+  --color-print: #3f3220;
+  --color-print-soft: #d6c5aa;
+  --color-done: #57524a;
+  --color-done-soft: #e3d8c5;
 
-  --text-token: 48px;
-  --text-token--line-height: 52px;
+  /* The same in light and dark mode */
+  --color-green: #5a694e;
+  --color-mint: #e6ffd1;
+  --color-mint-ink: #52604a;
+  --color-mint-bar: #a0ba8a;
+  --color-tan: #bdac93;
+
+  --radius-control: 30px;
+  --radius-tile: 20px;
+  --radius-card: 30px;
+
+  --text-token: 88px;
+  --text-token--line-height: 1;
+  --text-hero: 60px;
+  --text-hero--line-height: 1.1;
+  --text-display: 50px;
+  --text-display--line-height: 1.2;
+  --text-heading: 30px;
+  --text-heading--line-height: 1.2;
   --text-title: 24px;
-  --text-title--line-height: 32px;
-  --text-section: 18px;
-  --text-section--line-height: 26px;
+  --text-title--line-height: 1.3;
+  --text-section: 20px;
+  --text-section--line-height: 1.4;
+
+  --animate-carousel: carousel 60s linear infinite;
+  --animate-ring: ring 80s linear infinite;
+
+  @keyframes carousel {
+    from {
+      transform: perspective(600px) rotateY(0deg);
+    }
+    to {
+      transform: perspective(600px) rotateY(360deg);
+    }
+  }
+  @keyframes ring {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 }
 
 /* Dark mode is a second set of the same tokens. The receipt and QR code stay readable in both. */
 @media not print {
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --color-ink: #eaf0f8;
-    --color-brand: #2f74bd;
-    --color-brand-strong: #3b82cc;
-    --color-brand-soft: #1b3350;
-    --color-link: #86b8ee;
-    --color-paper: #0d1726;
-    --color-surface: #15233a;
-    --color-body: #d3dce8;
-    --color-muted: #9dabbd;
-    --color-line: #2a3b55;
-    --color-field: #6f8099;
-    --color-sidebar: #0a1220;
-    --color-danger: #ff9d97;
-    --color-danger-soft: #40201f;
-    --color-ready: #7fd6a8;
-    --color-ready-soft: #143828;
-    --color-wait: #f2bd7a;
-    --color-wait-soft: #3c2a12;
-    --color-print: #9cc8f5;
-    --color-done: #b8c4d3;
-    --color-done-soft: #24344c;
+    --color-ink: #fff8ed;
+    --color-body: #e9dfcf;
+    --color-muted: #b3a997;
+    --color-paper: #141310;
+    --color-surface: #24221d;
+    --color-input: #24221d;
+    --color-on-input: #fff8ed;
+    --color-line: rgb(255 248 237 / 0.14);
+    --color-field: #8a8172;
+    --color-brand: #f2e8d8;
+    --color-brand-strong: #d6c5aa;
+    --color-on-brand: #000000;
+    --color-brand-soft: #38342c;
+    --color-link: #bfd4ad;
+    --color-danger: #ffaca3;
+    --color-danger-soft: #45211d;
+    --color-error: #ffaca3;
+    --color-ready: #cdeab5;
+    --color-ready-soft: #2f3a27;
+    --color-wait: #f5c784;
+    --color-wait-soft: #40301a;
+    --color-print: #ead9bd;
+    --color-print-soft: #4a4132;
+    --color-done: #c9bfae;
+    --color-done-soft: #35312a;
+  }
+}
+
+/* The page width: 1200 px of content */
+@utility shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1280px;
+  padding-inline: 20px;
+  @media (width >= 64rem) {
+    padding-inline: 40px;
+  }
+}
+@utility section {
+  padding-block: 64px;
+  @media (width >= 64rem) {
+    padding-block: 100px;
+  }
+}
+/* Coloured blocks. Each one also sets the colour of the fields inside it. */
+@utility panel {
+  background-color: var(--color-surface);
+  --color-input: var(--color-paper);
+}
+@utility panel-paper {
+  background-color: var(--color-paper);
+  --color-input: var(--color-surface);
+}
+@utility panel-green {
+  background-color: var(--color-green);
+  color: #ffffff;
+  --color-input: var(--color-surface);
+  --color-ink: #ffffff;
+  --color-body: #ffffff;
+  --color-muted: #f1f5ee;
+  --color-link: var(--color-mint);
+  --color-error: #ffe3df;
+}
+@utility check-round {
+  appearance: none;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--color-field);
+  background: var(--color-input);
+  &:checked {
+    border-color: var(--color-brand);
+    background: var(--color-brand);
+  }
+  &:checked::before {
+    content: '';
+    display: block;
+    width: 7px;
+    height: 12px;
+    margin: 3px auto 0;
+    border: solid var(--color-on-brand);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
   }
 }
 
@@ -79,10 +189,19 @@
   html {
     background: var(--color-paper);
     color: var(--color-body);
+    line-height: 1.6;
     -webkit-text-size-adjust: 100%;
   }
   body {
     min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+  summary::-webkit-details-marker {
+    display: none;
   }
   button,
   [type='checkbox'],
@@ -123,6 +242,7 @@
   nav,
   aside,
   header,
+  footer,
   .no-print {
     display: none !important;
   }

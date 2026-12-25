@@ -12,7 +12,7 @@ export const statusMeta = {
     label: 'Printing',
     studentLabel: 'Printing now',
     icon: Printer,
-    className: 'text-print bg-brand-soft',
+    className: 'text-print bg-print-soft',
   },
   ready: {
     label: 'Ready',

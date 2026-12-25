@@ -20,7 +20,7 @@ export function ReceiptPage() {
       <div className="no-print">
         <Link
           to={back}
-          className="mb-2 inline-flex min-h-11 items-center gap-1 font-semibold text-link"
+          className="mb-2 inline-flex min-h-11 items-center gap-1 font-medium text-link"
         >
           <ArrowLeft className="size-4" aria-hidden="true" /> Back to the order
         </Link>

@@ -33,7 +33,7 @@ export default function AdminPage() {
         </Button>
       </PageHeader>
       {shops?.length > 0 && (
-        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {shops.map((shop) => (
             <ShopRow key={shop.id} shop={shop} onOpen={setModal} />
           ))}
@@ -68,7 +68,7 @@ function ShopRow({ shop, onOpen }) {
     <Card as="li" className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-section font-semibold text-ink">{shop.name}</h2>
+          <h2 className="text-title font-bold text-ink">{shop.name}</h2>
           <p className="text-sm text-muted">{shop.location}</p>
         </div>
         <Badge icon={state.icon} className={state.className}>
@@ -83,7 +83,7 @@ function ShopRow({ shop, onOpen }) {
           : 'no colour'}
       </p>
       <div className="mt-auto border-t border-line pt-4">
-        <h3 className="mb-1 text-sm font-semibold text-ink">Shopkeepers</h3>
+        <h3 className="mb-1 text-xs font-medium text-ink">Shopkeepers</h3>
         {shop.shopkeepers.length === 0 && (
           <p className="text-sm text-muted">None yet. This shop cannot process orders.</p>
         )}

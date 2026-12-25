@@ -36,7 +36,7 @@ export function ConfirmCollection({ order, onDone, onBack }) {
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="text-token font-bold text-ink tabular-nums outline-none"
+          className="font-serif text-token text-ink tabular-nums outline-none"
         >
           {order.tokenNumber}
         </h2>
@@ -55,10 +55,10 @@ export function ConfirmCollection({ order, onDone, onBack }) {
           ]}
         />
       </Card>
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold text-ink">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium text-ink">
         <input
           type="checkbox"
-          className="size-6 accent-brand"
+          className="check-round"
           checked={paid}
           onChange={(e) => setPaid(e.target.checked)}
         />

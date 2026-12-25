@@ -44,14 +44,14 @@ export function OrderPanel({ orderId, onClose }) {
       />
       <section
         aria-label="Order details"
-        className="fixed inset-y-0 right-0 z-30 w-full overflow-y-auto border-line bg-surface p-4 sm:w-[420px] sm:border-l lg:sticky lg:top-8 lg:z-0 lg:max-h-[calc(100dvh-64px)] lg:w-[360px] lg:shrink-0 lg:self-start lg:rounded-card lg:border lg:p-6"
+        className="fixed inset-y-0 right-0 z-30 w-full overflow-y-auto panel p-5 sm:w-[420px] sm:rounded-l-card sm:p-7.5 lg:sticky lg:top-8 lg:z-0 lg:max-h-[calc(100dvh-64px)] lg:w-[360px] lg:shrink-0 lg:self-start lg:rounded-card"
       >
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label="Close order details"
-          className="absolute top-3 right-3 grid size-11 place-items-center rounded-control text-muted hover:bg-brand-soft"
+          className="absolute top-3 right-3 grid size-11 place-items-center rounded-full text-ink hover:bg-brand-soft"
         >
           <X className="size-5" aria-hidden="true" />
         </button>
@@ -74,7 +74,7 @@ function PanelBody({ order }) {
     <div className="grid grid-cols-1 gap-6">
       <div>
         <p className="text-sm text-muted">Token</p>
-        <h2 className="text-token font-bold text-ink tabular-nums">{order.tokenNumber}</h2>
+        <h2 className="mb-2 font-serif text-token text-ink tabular-nums">{order.tokenNumber}</h2>
         <StatusBadge status={order.status} />
       </div>
       <DetailList

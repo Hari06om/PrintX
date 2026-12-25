@@ -7,7 +7,7 @@ export function Receipt({ receipt }) {
   const { options } = receipt;
   return (
     <Card as="article" className="mx-auto w-full max-w-[420px] print:mt-12">
-      <h2 className="text-section font-bold text-ink">PrintX receipt</h2>
+      <h2 className="text-title font-bold text-ink">PrintX receipt</h2>
       <p className="border-b border-line pb-4 text-sm text-muted">
         {receipt.number} · {formatDateTime(receipt.createdAt)}
       </p>

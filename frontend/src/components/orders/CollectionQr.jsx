@@ -5,8 +5,8 @@ import { Card } from '../ui/Card.jsx';
 export function CollectionQr({ code, shopName }) {
   return (
     <Card className="text-center">
-      <h2 className="mb-4 text-section font-semibold text-ink">Show this at the counter</h2>
-      <div className="mx-auto w-fit rounded-control bg-white p-4">
+      <h2 className="mb-4 text-title font-bold text-ink">Show this at the counter</h2>
+      <div className="mx-auto w-fit rounded-tile bg-white p-5">
         <QRCodeSVG
           value={code}
           size={208}

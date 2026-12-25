@@ -8,12 +8,12 @@ export function Field({ label, help, error, children }) {
     [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(' ') || undefined;
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-semibold text-ink">
+      <label htmlFor={id} className="mb-2 block text-xs font-medium text-ink">
         {label}
       </label>
       {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-danger">
+        <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-error">
           {error}
         </p>
       )}

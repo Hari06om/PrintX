@@ -5,8 +5,8 @@ const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL;
 export function LegalPage({ title, description, updated, intro, children }) {
   usePageMeta(title, description);
   return (
-    <article className="mx-auto max-w-2xl py-8">
-      <h1 className="text-3xl font-bold text-ink">{title}</h1>
+    <article className="shell max-w-[800px] pt-8 pb-16 lg:pt-15 lg:pb-25">
+      <h1 className="text-4xl leading-tight font-bold lg:text-display text-ink">{title}</h1>
       <p className="mt-1 text-sm text-muted">Last updated: {updated}</p>
       <p className="mt-4 text-section">{intro}</p>
       {children}
@@ -16,8 +16,8 @@ export function LegalPage({ title, description, updated, intro, children }) {
 
 export function LegalSection({ id, title, children }) {
   return (
-    <section id={id} className="mt-8 grid gap-3">
-      <h2 className="text-section font-semibold text-ink">{title}</h2>
+    <section id={id} className="mt-12 grid gap-3">
+      <h2 className="text-title font-bold text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -36,7 +36,7 @@ export function ContactLine() {
   return (
     <p>
       Write to{' '}
-      <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-link underline">
+      <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-link underline">
         {CONTACT_EMAIL}
       </a>
       .

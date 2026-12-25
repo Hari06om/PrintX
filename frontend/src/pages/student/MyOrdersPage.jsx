@@ -23,7 +23,7 @@ export function MyOrdersPage() {
           {seeShops}
         </EmptyState>
       ) : (
-        <div className="grid grid-cols-1 gap-8">
+        <div className="grid grid-cols-1 gap-12">
           <Group title="Active" query={active} orders={active.data.toSorted(readyFirst)}>
             <p className="mb-4 text-muted">Nothing is printing or waiting for you.</p>
             {seeShops}
@@ -50,7 +50,7 @@ export function MyOrdersPage() {
 function Group({ title, query, orders, children }) {
   return (
     <section>
-      <h2 className="mb-3 text-section font-semibold text-ink">{title}</h2>
+      <h2 className="mb-3 text-title font-bold text-ink">{title}</h2>
       {orders.length === 0 && children}
       <ul className="grid grid-cols-1 gap-3">
         {orders.map((order) => (

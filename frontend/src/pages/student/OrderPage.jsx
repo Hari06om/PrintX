@@ -47,20 +47,20 @@ function OrderDetails({ order }) {
       <div className="flex items-start justify-between gap-4" aria-live="polite">
         <div>
           <p className="text-muted">Your token</p>
-          <p className="text-token font-bold text-ink tabular-nums">{order.tokenNumber}</p>
+          <p className="font-serif text-token text-ink tabular-nums">{order.tokenNumber}</p>
         </div>
         <StatusBadge status={order.status} forStudent />
       </div>
 
       {priceChanged && (
-        <p role="status" className="rounded-card bg-wait-soft p-4 text-wait">
+        <p role="status" className="rounded-card bg-wait-soft p-5 text-wait">
           The final price is {formatMoney(order.totalPricePaise)}, not the estimated{' '}
           {formatMoney(estimate)}, because the shop&apos;s count or rate was different.
         </p>
       )}
       {order.queuePosition && (
         <Card>
-          <p className="text-section font-semibold text-ink">
+          <p className="text-title font-bold text-ink">
             You are {formatOrdinal(order.queuePosition)} in the queue
           </p>
           <p className="text-muted">
@@ -72,8 +72,8 @@ function OrderDetails({ order }) {
         <CollectionQr code={order.collectionCode} shopName={order.shop.name} />
       )}
       {order.status === 'rejected' && (
-        <div className="rounded-card bg-danger-soft p-4 text-danger">
-          <p className="font-semibold">The shop could not print this order</p>
+        <div className="rounded-card bg-danger-soft p-5 text-danger">
+          <p className="font-medium">The shop could not print this order</p>
           <p className="mt-1 wrap-anywhere">{order.rejectionReason}</p>
           <Link to={`/shops/${order.shopId}/order`} className={buttonClass('secondary', 'mt-3')}>
             Order again
@@ -85,7 +85,7 @@ function OrderDetails({ order }) {
         <StatusTimeline status={order.status} history={order.statusHistory} />
       </Card>
       <Card>
-        <h2 className="mb-3 text-section font-semibold text-ink">Print details</h2>
+        <h2 className="mb-3 text-title font-bold text-ink">Print details</h2>
         <DetailList
           rows={[
             ['Shop', order.shop.name],

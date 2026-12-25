@@ -60,7 +60,7 @@ export function TermsPage() {
       <LegalSection title="Privacy and questions">
         <p>
           The{' '}
-          <Link to="/privacy" className="font-semibold text-link underline">
+          <Link to="/privacy" className="font-medium text-link underline">
             privacy policy
           </Link>{' '}
           explains what we store.

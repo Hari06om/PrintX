@@ -156,7 +156,7 @@ export function TemporaryPasswordModal({ keeper, password, onClose }) {
         Give this to {keeper.name} ({keeper.email}). It is shown only now, and they choose their own
         at the first login.
       </p>
-      <p className="my-4 rounded-control bg-brand-soft p-4 text-center font-mono text-section font-bold text-ink select-all">
+      <p className="my-4 rounded-tile bg-mint p-4 text-center font-mono text-section font-bold text-black select-all">
         {password}
       </p>
       <ModalActions>

@@ -18,9 +18,9 @@ export function Modal({ title, onClose, busy = false, children }) {
         e.preventDefault(); // React removes the dialog, not the browser
         if (!busy) onClose();
       }}
-      className="m-auto w-[calc(100%-32px)] max-w-md rounded-card border border-line bg-surface p-6 text-body shadow-xl backdrop:bg-black/50"
+      className="m-auto w-[calc(100%-32px)] max-w-md rounded-card panel-paper p-6 text-body sm:p-10 backdrop:bg-black/50"
     >
-      <h2 id={titleId} className="mb-2 text-section font-semibold text-ink">
+      <h2 id={titleId} className="mb-3 text-title font-bold text-ink">
         {title}
       </h2>
       {children}
