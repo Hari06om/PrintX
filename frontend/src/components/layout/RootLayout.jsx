@@ -1,7 +1,9 @@
 import { Outlet } from 'react-router';
+import { useVisitCounter } from '../../hooks/useVisitCounter.js';
 import { CookieBanner } from './CookieBanner.jsx';
 
 export function RootLayout() {
+  useVisitCounter();
   return (
     <>
       <a

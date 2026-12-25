@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { Navigate, createBrowserRouter } from 'react-router';
-import { GuestRoute, HomeRedirect, ProtectedRoute } from './components/layout/ProtectedRoute.jsx';
+import { GuestRoute, ProtectedRoute } from './components/layout/ProtectedRoute.jsx';
 import { PublicLayout } from './components/layout/PublicLayout.jsx';
 import { RootLayout } from './components/layout/RootLayout.jsx';
 import { RouteError } from './components/layout/RouteError.jsx';
@@ -9,6 +9,7 @@ import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { ChangePasswordPage } from './pages/auth/ChangePasswordPage.jsx';
 import { LoginPage } from './pages/auth/LoginPage.jsx';
 import { RegisterPage } from './pages/auth/RegisterPage.jsx';
+import { HomePage } from './pages/public/HomePage.jsx';
 import { PrivacyPage } from './pages/public/PrivacyPage.jsx';
 import { TermsPage } from './pages/public/TermsPage.jsx';
 
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
       {
         element: <PublicLayout />,
         children: [
+          { index: true, element: <HomePage /> },
           { path: '/privacy', element: <PrivacyPage /> },
           { path: '/terms', element: <TermsPage /> },
           { path: '*', element: <NotFoundPage /> },
@@ -43,7 +45,6 @@ export const router = createBrowserRouter([
       {
         element: <SessionGate />,
         children: [
-          { index: true, element: <HomeRedirect /> },
           {
             element: <GuestRoute />,
             children: [

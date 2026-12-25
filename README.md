@@ -23,7 +23,7 @@ settings, private files with automatic deletion.
 **Extras:** estimated wait, old-order search, dark mode, admin screens, JPG and PNG uploads, receipt
 PDF download, double-sided printing.
 
-**Public pages:** privacy policy, terms, cookie choices, link preview image, sitemap and `robots.txt`.
+**Public pages:** home page, privacy policy, terms, cookie choices, anonymous visit counts for the admin, link preview image, sitemap and `robots.txt`.
 
 **Planned:** online payment, shopkeeper OTP, Word files, one-time downloads, automatic printer status.
 
@@ -230,8 +230,14 @@ else's order is simply "not found". Files are private and deleted when the order
 - After an admin resets a password, the app sends the shopkeeper to the password page, but the API
   itself still accepts the temporary password.
 
+**Bots:** sign-up has a hidden field that only bots fill in, and one network address can create at most
+60 accounts an hour. This stops simple scripts, not a determined attacker; that would need a CAPTCHA.
+
 **HTTPS:** when `APP_ORIGIN` starts with `https://`, plain http pages redirect and plain http writes are
 refused. In production the server does not start with an `http://` address, except on localhost.
+
+**Visit counts** start only after a visitor allows them. The database holds a number per page and day,
+nothing about the person. The admin page shows the totals.
 
 ## Known bugs and fixes
 

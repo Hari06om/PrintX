@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Logo } from '../../components/layout/Logo.jsx';
 import { SiteFooter } from '../../components/layout/SiteFooter.jsx';
 import { usePageMeta } from '../../hooks/usePageMeta.js';
@@ -8,7 +9,9 @@ export function AuthCard({ title, description, intro, children, footer }) {
     <main id="main" className="grid min-h-dvh place-items-center p-4">
       <div className="w-full max-w-[400px]">
         <div className="mb-6 text-center text-ink">
-          <Logo className="!text-title" />
+          <Link to="/" className="inline-flex rounded-control">
+            <Logo className="!text-title" />
+          </Link>
           <p className="mt-2 text-muted">Campus printing, without the waiting-room confusion.</p>
         </div>
         <div className="rounded-card border border-line bg-surface p-4 sm:p-6">

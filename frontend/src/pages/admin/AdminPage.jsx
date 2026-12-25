@@ -6,6 +6,7 @@ import {
   ResetPasswordModal,
   TemporaryPasswordModal,
 } from '../../components/admin/AdminModals.jsx';
+import { VisitSummary } from '../../components/admin/VisitSummary.jsx';
 import { shopState } from '../../components/shop/shopState.js';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -41,6 +42,7 @@ export default function AdminPage() {
       {shops?.length === 0 && <EmptyState message="No shops yet. Add the first one." />}
       {!shops && error && <ErrorState error={error} onRetry={refetch} />}
       {!shops && !error && <SkeletonList className="h-40" label="Loading shops" />}
+      <VisitSummary />
 
       {modal?.type === 'shop' && <AddShopModal onClose={close} />}
       {modal?.type === 'keeper' && (
