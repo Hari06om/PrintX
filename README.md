@@ -23,6 +23,8 @@ settings, private files with automatic deletion.
 **Extras:** estimated wait, old-order search, dark mode, admin screens, JPG and PNG uploads, receipt
 PDF download, double-sided printing.
 
+**Public pages:** privacy policy, terms and cookie choices.
+
 **Planned:** online payment, shopkeeper OTP, Word files, one-time downloads, automatic printer status.
 
 ## Screenshots
@@ -71,16 +73,16 @@ npm run dev                              # open http://localhost:5173
 In Cloudinary, turn on **Settings → Security → Allow delivery of PDF and ZIP files**. Free accounts
 block PDFs until you do.
 
-| Command           | What it does                                                    |
-| ----------------- | --------------------------------------------------------------- |
-| `npm run dev`     | API on port 4000 and the app on port 5173, using `backend/.env` |
-| `npm run demo`    | The same, with a temporary database and local files             |
-| `npm run build`   | Builds the app into `frontend/dist`                             |
-| `npm start`       | Serves the API and the built app from one address               |
-| `npm test`        | All backend and frontend tests                                  |
-| `npm run lint`    | ESLint and Prettier. `npm run format` fixes formatting          |
-| `npm run seed`    | Creates demo shops and accounts                                 |
-| `npm run cleanup` | Retries files that could not be deleted when their order ended  |
+| Command           | What it does                                                                            |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| `npm run dev`     | API on port 4000 and the app on port 5173, using `backend/.env`                         |
+| `npm run demo`    | The same, with a temporary database and local files                                     |
+| `npm run build`   | Builds the app into `frontend/dist`                                                     |
+| `npm start`       | Serves the API and the built app from one address                                       |
+| `npm test`        | All backend and frontend tests                                                          |
+| `npm run lint`    | ESLint and Prettier. `npm run format` fixes formatting                                  |
+| `npm run seed`    | Creates demo shops and accounts                                                         |
+| `npm run cleanup` | Retries failed file deletions now. The server also does this at start and every 6 hours |
 
 Run one side alone with `npm run dev -w backend` or `npm run dev -w frontend`. `npm start -w backend`
 runs the API without the app.
@@ -106,9 +108,10 @@ The backend checks these at start and names any that are missing.
 
 **`frontend/.env`** (optional, see `frontend/.env.example`)
 
-| Name           | Meaning                                                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `VITE_API_URL` | Backend address without `/api`. Empty means `http://localhost:4000` in development and the same address in a build |
+| Name                 | Meaning                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `VITE_API_URL`       | Backend address without `/api`. Empty means `http://localhost:4000` in development and the same address in a build |
+| `VITE_CONTACT_EMAIL` | Shown on the privacy and terms pages. Empty means "ask at a shop counter"                                          |
 
 Everything in the frontend file ends up in the browser, so it must never hold a secret.
 
@@ -119,7 +122,8 @@ Everything in the frontend file ends up in the browser, so it must never hold a 
 2. **Render:** New → Web Service → connect this repository. Leave the root directory empty.
 3. Build command `npm ci --include=dev && npm run build`, start command `npm start`, health check
    path `/api/health`.
-4. Add the backend variables above with `NODE_ENV=production` and `APP_ORIGIN` set to the Render address.
+4. Add the backend variables above with `NODE_ENV=production`, `VITE_CONTACT_EMAIL` and `APP_ORIGIN` set to the
+   `https://` Render address.
 5. Run `npm run seed` once from your computer with the production `MONGODB_URI` and new passwords.
 6. Complete one order with a phone and a laptop. The camera needs HTTPS, so test scanning here.
 
@@ -224,6 +228,9 @@ else's order is simply "not found". Files are private and deleted when the order
 - Rate limits are kept in memory. They reset on restart and need shared storage with several servers.
 - After an admin resets a password, the app sends the shopkeeper to the password page, but the API
   itself still accepts the temporary password.
+
+**HTTPS:** when `APP_ORIGIN` starts with `https://`, plain http pages redirect and plain http writes are
+refused. In production the server does not start with an `http://` address, except on localhost.
 
 ## Known bugs and fixes
 

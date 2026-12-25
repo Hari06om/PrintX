@@ -20,7 +20,7 @@ Every error has one shape. The app reacts to `code`; people read `message`.
 | ---- | ------------------------------------------------------------------------------------------ |
 | 400  | `BAD_JSON`, `BAD_UPLOAD`, `BAD_REQUEST`                                                    |
 | 401  | `UNAUTHENTICATED`, `BAD_CREDENTIALS`                                                       |
-| 403  | `FORBIDDEN`, `BAD_ORIGIN`, `WRONG_SHOP`                                                    |
+| 403  | `FORBIDDEN`, `BAD_ORIGIN`, `WRONG_SHOP`, `HTTPS_REQUIRED`                                  |
 | 404  | `NOT_FOUND`: missing, or not yours                                                         |
 | 409  | `SHOP_UNAVAILABLE`, `ACTIVE_LIMIT`, `INVALID_TRANSITION`, `NOT_READY`, `EMAIL_TAKEN`       |
 | 413  | `FILE_TOO_LARGE`                                                                           |

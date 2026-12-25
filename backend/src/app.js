@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { allowFrontend } from './config/cors.js';
 import { sameOrigin } from './middleware/auth.js';
 import { errorHandler } from './middleware/errors.js';
+import { forceHttps } from './middleware/https.js';
 import { createApi } from './routes/index.js';
 import { AppError } from './utils/AppError.js';
 
@@ -19,7 +20,7 @@ export function createApp({ frontendDir } = {}) {
       contentSecurityPolicy: https ? undefined : { directives: { upgradeInsecureRequests: null } },
     }),
   );
-  app.use(allowFrontend());
+  app.use(forceHttps, allowFrontend());
   app.use(express.json({ limit: '50kb' }), cookieParser(), sameOrigin);
 
   app.use('/api', createApi());

@@ -1,4 +1,4 @@
-import { ChevronDown, KeyRound, LogOut } from 'lucide-react';
+import { ChevronDown, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../../context/auth.js';
@@ -49,6 +49,9 @@ export function AccountMenu() {
           <ThemeToggle className={item} />
           <Link to="/password" className={item}>
             <KeyRound className="size-5" aria-hidden="true" /> Change password
+          </Link>
+          <Link to="/privacy" className={item}>
+            <ShieldCheck className="size-5" aria-hidden="true" /> Privacy and terms
           </Link>
           <button type="button" className={item} onClick={() => logout().catch(notifyError)}>
             <LogOut className="size-5" aria-hidden="true" /> Log out

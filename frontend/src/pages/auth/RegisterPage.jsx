@@ -60,6 +60,17 @@ export function RegisterPage() {
           error={errors.password?.message}
           {...register('password', newPasswordRules)}
         />
+        <p className="text-sm text-muted">
+          By creating an account you agree to the{' '}
+          <Link to="/terms" className="text-link underline">
+            terms
+          </Link>{' '}
+          and the{' '}
+          <Link to="/privacy" className="text-link underline">
+            privacy policy
+          </Link>
+          .
+        </p>
         <Button type="submit" busy={isSubmitting}>
           Create account
         </Button>

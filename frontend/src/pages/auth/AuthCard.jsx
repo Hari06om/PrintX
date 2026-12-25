@@ -1,12 +1,11 @@
-import { useEffect } from 'react';
 import { Logo } from '../../components/layout/Logo.jsx';
+import { SiteFooter } from '../../components/layout/SiteFooter.jsx';
+import { usePageMeta } from '../../hooks/usePageMeta.js';
 
 export function AuthCard({ title, intro, children, footer }) {
-  useEffect(() => {
-    document.title = `${title} · PrintX`;
-  }, [title]);
+  usePageMeta(title);
   return (
-    <main className="grid min-h-dvh place-items-center p-4">
+    <main id="main" className="grid min-h-dvh place-items-center p-4">
       <div className="w-full max-w-[400px]">
         <div className="mb-6 text-center text-ink">
           <Logo className="!text-title" />
@@ -18,6 +17,7 @@ export function AuthCard({ title, intro, children, footer }) {
           {children}
         </div>
         {footer && <p className="mt-4 text-center">{footer}</p>}
+        <SiteFooter />
       </div>
     </main>
   );

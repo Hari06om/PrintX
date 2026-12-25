@@ -5,7 +5,10 @@ import { parseArgs } from 'node:util';
 import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { loadEnv } from './config/env.js';
+import { cleanup } from './scripts/cleanup.js';
 import { startSockets } from './socket.js';
+
+const SIX_HOURS = 6 * 60 * 60 * 1000;
 
 /** `--frontend <folder>` also serves a built frontend. Without it this is only an API. */
 function readFrontendDir() {
@@ -30,8 +33,14 @@ export async function start() {
   });
   console.log(`PrintX API is running on port ${env.PORT}`);
 
+  // The privacy policy promises that a failed file delete is tried again.
+  const retryDeletes = () => cleanup().catch((err) => console.error('Cleanup failed', err.message));
+  retryDeletes();
+  const timer = setInterval(retryDeletes, SIX_HOURS);
+
   // Render sends SIGTERM on each deploy: finish open requests, then leave.
   const stop = async () => {
+    clearInterval(timer);
     await io.close(); // also closes the HTTP server
     await disconnectDb();
   };
