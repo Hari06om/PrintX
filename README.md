@@ -23,19 +23,19 @@ settings, private files with automatic deletion.
 **Extras:** estimated wait, old-order search, dark mode, admin screens, JPG and PNG uploads, receipt
 PDF download, double-sided printing.
 
-**Public pages:** privacy policy, terms and cookie choices.
+**Public pages:** privacy policy, terms, cookie choices, link preview image, sitemap and `robots.txt`.
 
 **Planned:** online payment, shopkeeper OTP, Word files, one-time downloads, automatic printer status.
 
 ## Screenshots
 
-|                Shops                 |                Queue                 |
-| :----------------------------------: | :----------------------------------: |
-| ![Shops](docs/screenshots/shops.png) | ![Queue](docs/screenshots/queue.png) |
+|                                             Shops                                             |                                       Queue                                        |
+| :-------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------: |
+| ![Shop list with prices, waiting orders and which shops are open](docs/screenshots/shops.png) | ![Shopkeeper's queue with one order open for printing](docs/screenshots/queue.png) |
 
-|                  New order                   |               Waiting                |                Ready                 |                 Collect                  |                 Receipt                  |
-| :------------------------------------------: | :----------------------------------: | :----------------------------------: | :--------------------------------------: | :--------------------------------------: |
-| ![New order](docs/screenshots/new-order.png) | ![Order](docs/screenshots/order.png) | ![Ready](docs/screenshots/ready.png) | ![Collect](docs/screenshots/collect.png) | ![Receipt](docs/screenshots/receipt.png) |
+|                                            New order                                             |                                        Waiting                                        |                                       Ready                                        |                                         Collect                                          |                                Receipt                                 |
+| :----------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------: | :--------------------------------------------------------------------: |
+| ![New order form with a PDF, two copies and the estimated price](docs/screenshots/new-order.png) | ![Waiting order showing its token and place in the queue](docs/screenshots/order.png) | ![Ready order with the QR code to show at the counter](docs/screenshots/ready.png) | ![Shopkeeper confirming payment and handover after a scan](docs/screenshots/collect.png) | ![Receipt of a collected and paid order](docs/screenshots/receipt.png) |
 
 ## Try it in one minute
 
@@ -111,6 +111,7 @@ The backend checks these at start and names any that are missing.
 | Name                 | Meaning                                                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `VITE_API_URL`       | Backend address without `/api`. Empty means `http://localhost:4000` in development and the same address in a build |
+| `VITE_SITE_URL`      | Full site address for link previews and the sitemap. On Render, leave it empty: the build uses `APP_ORIGIN`        |
 | `VITE_CONTACT_EMAIL` | Shown on the privacy and terms pages. Empty means "ask at a shop counter"                                          |
 
 Everything in the frontend file ends up in the browser, so it must never hold a secret.

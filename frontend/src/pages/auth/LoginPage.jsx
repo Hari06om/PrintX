@@ -22,6 +22,7 @@ export function LoginPage() {
   return (
     <AuthCard
       title="Log in"
+      description="Log in to PrintX to order printouts and follow your place in the queue."
       footer={
         <>
           New here?{' '}

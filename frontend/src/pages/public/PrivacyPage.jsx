@@ -7,6 +7,7 @@ export function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
+      description="What PrintX stores about you and your files, who can see it, and when it is deleted."
       updated="25 December 2026"
       intro="PrintX keeps what it needs to print your order. It shows no adverts and does not sell your data."
     >

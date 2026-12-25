@@ -5,6 +5,7 @@ export function TermsPage() {
   return (
     <LegalPage
       title="Terms and conditions"
+      description="The rules for ordering printouts with PrintX: accounts, files, prices, cancelling and collecting."
       updated="25 December 2026"
       intro="PrintX passes your print order to a campus shop. The shop prints it and takes the payment. By creating an account you agree to these terms."
     >

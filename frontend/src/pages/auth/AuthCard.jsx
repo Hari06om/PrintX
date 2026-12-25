@@ -2,8 +2,8 @@ import { Logo } from '../../components/layout/Logo.jsx';
 import { SiteFooter } from '../../components/layout/SiteFooter.jsx';
 import { usePageMeta } from '../../hooks/usePageMeta.js';
 
-export function AuthCard({ title, intro, children, footer }) {
-  usePageMeta(title);
+export function AuthCard({ title, description, intro, children, footer }) {
+  usePageMeta(title, description);
   return (
     <main id="main" className="grid min-h-dvh place-items-center p-4">
       <div className="w-full max-w-[400px]">

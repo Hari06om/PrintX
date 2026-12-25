@@ -2,8 +2,8 @@ import { usePageMeta } from '../../hooks/usePageMeta.js';
 
 const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL;
 
-export function LegalPage({ title, updated, intro, children }) {
-  usePageMeta(title);
+export function LegalPage({ title, description, updated, intro, children }) {
+  usePageMeta(title, description);
   return (
     <article className="mx-auto max-w-2xl py-8">
       <h1 className="text-3xl font-bold text-ink">{title}</h1>

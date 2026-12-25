@@ -29,6 +29,7 @@ export function RegisterPage() {
   return (
     <AuthCard
       title="Create a student account"
+      description="Create a free PrintX account and order campus printouts from your phone."
       footer={
         <>
           Have an account?{' '}
