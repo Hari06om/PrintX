@@ -34,6 +34,10 @@ export function createApp({ frontendDir } = {}) {
   app.set('trust proxy', 1); // Render sits in front of the app
   app.use(helmet({ contentSecurityPolicy: securityPolicy() }));
   app.use(forceHttps, allowFrontend());
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store'); // personal data must not stay on a shared computer
+    next();
+  });
   app.use(express.json({ limit: '50kb' }), cookieParser(), sameOrigin);
 
   app.use('/api', createApi());

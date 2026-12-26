@@ -7,7 +7,16 @@ const reply = (_req, res) =>
 
 const common = { handler: reply, standardHeaders: 'draft-8', legacyHeaders: false };
 
-// Campus Wi-Fi shares one IP, so login is limited per IP + email, not per IP.
+// Campus Wi-Fi shares one IP, so this is high enough for several classes. It stops a script that
+// changes the email each time.
+export const loginNetworkLimiter = rateLimit({
+  ...common,
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  keyGenerator: (req) => ipKeyGenerator(req.ip),
+});
+
+// The strict limit is per IP + email, so one person's mistakes do not lock out the campus.
 export const loginLimiter = rateLimit({
   ...common,
   windowMs: 15 * 60 * 1000,
@@ -15,7 +24,8 @@ export const loginLimiter = rateLimit({
   keyGenerator: (req) =>
     `${ipKeyGenerator(req.ip)}:${String(req.body?.email ?? '')
       .trim()
-      .toLowerCase()}`,
+      .toLowerCase()
+      .slice(0, 120)}`, // kept in memory, and not validated yet
 });
 
 // High enough for a class on campus Wi-Fi, low enough to stop a script.

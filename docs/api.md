@@ -25,8 +25,8 @@ Every error has one shape. The app reacts to `code`; people read `message`.
 | 409  | `SHOP_UNAVAILABLE`, `ACTIVE_LIMIT`, `INVALID_TRANSITION`, `NOT_READY`, `EMAIL_TAKEN`, `REQUEST_PENDING`       |
 | 413  | `FILE_TOO_LARGE`                                                                           |
 | 422  | `VALIDATION`, `NOT_A_PDF`, `NOT_AN_IMAGE`, `PDF_LOCKED`, `PDF_UNREADABLE`, `OPTION_UNAVAILABLE`, `FILE_INFECTED`, `SPAM_CHECK`: a bot check refused the sign-up |
-| 429  | `TOO_MANY_REQUESTS`                                                                        |
-| 5xx  | `INTERNAL` (500), `STORAGE_FAILED` (502), `CHECK_UNAVAILABLE` (503): Cloudflare could not be asked, `SCAN_UNAVAILABLE` (503): the virus scanner could not be asked |
+| 429  | `TOO_MANY_REQUESTS`: a rate limit, or more than 3 uploads at once                         |
+| 5xx  | `INTERNAL` (500), `STORAGE_FAILED` (502), `CHECK_UNAVAILABLE` (503): Cloudflare could not be asked, `SCAN_UNAVAILABLE` (503): the virus scanner could not be asked, `SERVER_BUSY` (503): too many uploads at once, try again |
 
 ## Accounts
 

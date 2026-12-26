@@ -1,46 +1,48 @@
-import { AsyncLocalStorage } from 'node:async_hooks';
-import { createRequire } from 'node:module';
-import { PDFDocument } from 'pdf-lib';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { AppError } from '../utils/AppError.js';
+import { oneAtATime } from '../utils/oneAtATime.js';
+
+const WORKER = fileURLToPath(new URL('./pdf.worker.js', import.meta.url));
+const MAX_HEAP = '--max-old-space-size=128'; // MB
+const MAX_MS = 10_000;
+const PROBLEMS = {
+  PDF_LOCKED: 'Remove the password and upload again.',
+  PDF_UNREADABLE: 'This PDF is damaged. Export it again.',
+};
+const inTurn = oneAtATime(); // so several files together never need more than one file's memory
 
 /**
- * A PDF of a few KB can unpack into gigabytes and take the server down. pdf-lib has no limit, so
- * its decoder gets one here: what all compressed parts of one upload may need together.
+ * Resolves to { pageCount } or { problem }. This is a process and not a worker thread, because
+ * running out of memory in a thread can end the whole server.
  */
-const MAX_UNPACKED_BYTES = 64 * 1024 * 1024;
-const upload = new AsyncLocalStorage();
-const { default: DecodeStream } = createRequire(import.meta.url)(
-  'pdf-lib/cjs/core/streams/DecodeStream.js',
-);
-const { ensureBuffer } = DecodeStream.prototype;
-DecodeStream.prototype.ensureBuffer = function limited(requested) {
-  const unpacked = upload.getStore();
-  const size = this.buffer.byteLength;
-  if (unpacked && requested > size) {
-    unpacked.bytes += Math.max(requested, size * 2) - size; // a full buffer at least doubles
-    if (unpacked.bytes > MAX_UNPACKED_BYTES) throw new Error('unpacks into too much data');
-  }
-  return ensureBuffer.call(this, requested);
-};
+function readInProcess(buffer) {
+  return new Promise((resolve, reject) => {
+    const options = { timeout: MAX_MS, killSignal: 'SIGKILL', env: {} }; // it needs no secrets
+    const child = execFile(process.execPath, [MAX_HEAP, WORKER], options, (err, answer) => {
+      process.off('exit', stop);
+      if (!err) return resolve(JSON.parse(answer));
+      // Stopped for its time, or ended by a signal (134 on Windows) for its memory.
+      if (err.killed || err.signal || err.code === 134) {
+        return resolve({ problem: 'PDF_UNREADABLE' });
+      }
+      return reject(err);
+    });
+    const stop = () => child.kill('SIGKILL');
+    process.once('exit', stop); // a file that never finishes must not outlive the server
+    child.stdin.on('error', () => {}); // it ended before reading everything; reported above
+    child.stdin.end(buffer);
+  });
+}
 
 export async function inspectPdf(buffer) {
   const head = buffer.subarray(0, 1024).toString('latin1');
   if (!head.includes('%PDF-')) {
     throw new AppError(422, 'NOT_A_PDF', 'This file is not a PDF.');
   }
-  try {
-    const pdf = await upload.run({ bytes: 0 }, () =>
-      PDFDocument.load(buffer, { updateMetadata: false, throwOnInvalidObject: true }),
-    );
-    const pageCount = pdf.getPageCount();
-    if (pageCount < 1) throw new Error('empty');
-    return { pageCount };
-  } catch (err) {
-    if (/encrypted/i.test(err.message)) {
-      throw new AppError(422, 'PDF_LOCKED', 'Remove the password and upload again.');
-    }
-    throw new AppError(422, 'PDF_UNREADABLE', 'This PDF is damaged. Export it again.');
-  }
+  const { pageCount, problem } = await inTurn(() => readInProcess(buffer));
+  if (problem) throw new AppError(422, problem, PROBLEMS[problem]);
+  return { pageCount };
 }
 
 const UNKNOWN_TYPE = 'application/octet-stream'; // sent by some phones for every file

@@ -70,7 +70,7 @@ export function PrivacyPage() {
       <LegalSection title="Protection against abuse">
         <p>
           To stop password guessing and automated sign-ups, the server keeps your network address in
-          memory for up to one hour. We do not save it in our database.
+          memory for up to two hours. We do not save it in our database.
         </p>
         {BOT_CHECK && (
           <p>

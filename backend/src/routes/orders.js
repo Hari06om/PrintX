@@ -25,7 +25,7 @@ router.get('/my', student, orders.listMine);
 router.get('/:id', either, orders.getOne);
 router.patch('/:id/cancel', student, orders.cancel);
 router.get('/:id/receipt', either, orders.receipt);
-router.get('/:id/receipt.pdf', either, orders.receiptPdf);
+router.get('/:id/receipt.pdf', either, fileLimiter, orders.receiptPdf);
 router.get('/:id/file', either, fileLimiter, orders.file);
 
 export default router;

@@ -11,7 +11,9 @@ const cookieOptions = () => ({
   httpOnly: true,
   sameSite: 'lax',
   path: '/',
-  secure: process.env.NODE_ENV === 'production',
+  // The address counts too, in case NODE_ENV was forgotten on the host.
+  secure:
+    process.env.NODE_ENV === 'production' || Boolean(process.env.APP_ORIGIN?.startsWith('https:')),
 });
 
 /** The token says who someone is, never what they may do: that is read from the database. */

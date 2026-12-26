@@ -328,7 +328,7 @@ PrintX/
     │   ├── services/          business rules
     │   ├── models/            User, Shop, Order, PageVisit
     │   ├── scripts/           seed, demo, cleanup
-    │   └── utils/             AppError, text helpers
+    │   └── utils/             AppError, text, audit log, tasks in turn
     └── tests/
 ```
 
@@ -612,7 +612,9 @@ sequenceDiagram
      httpOnly: true,
      sameSite: 'lax',
      path: '/',
-     secure: process.env.NODE_ENV === 'production',
+     secure:
+       process.env.NODE_ENV === 'production' ||
+       Boolean(process.env.APP_ORIGIN?.startsWith('https:')),
    });
    ```
 
@@ -821,14 +823,14 @@ _When the connection drops,_ queries ask every 15 seconds instead. On reconnecti
 
 **How it works**
 
-| Step      | What happens                                                                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Check     | The browser checks name and size. The server checks that name, declared type and content agree, that a PDF is readable and has no password, and scans for viruses if ClamAV is set up |
-| Store     | Random name, private `authenticated` type in Cloudinary                                                                                                                               |
-| Share     | The API streams the file to the student who sent it and to the shopkeepers of that shop. The admin gets neither the file nor its name. No storage link reaches the browser            |
-| Delete    | When the order is collected, cancelled, rejected or not collected                                                                                                                     |
-| Forgotten | With `ORDER_EXPIRY_DAYS`, an order nobody touched for that long is closed: Pending and Printing as cancelled, Ready as not collected                                                  |
-| Retry     | A failed deletion of an ended order is tried again at server start and every 6 hours. The file of an active order is never deleted                                                    |
+| Step      | What happens                                                                                                                                                                                                                                                                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Check     | The browser checks name and size. The server checks that name, declared type and content agree, that a PDF is readable and has no password, and scans for viruses if ClamAV is set up. A PDF is read in a separate process with little memory and time, so a harmful one cannot stop the server |
+| Store     | Random name, private `authenticated` type in Cloudinary                                                                                                                                                                                                                                         |
+| Share     | The API streams the file to the student who sent it and to the shopkeepers of that shop. The admin gets neither the file nor its name. No storage link reaches the browser                                                                                                                      |
+| Delete    | When the order is collected, cancelled, rejected or not collected                                                                                                                                                                                                                               |
+| Forgotten | With `ORDER_EXPIRY_DAYS`, an order nobody touched for that long is closed: Pending and Printing as cancelled, Ready as not collected                                                                                                                                                            |
+| Retry     | A failed deletion of an ended order is tried again at server start and every 6 hours. The file of an active order is never deleted                                                                                                                                                              |
 
 A photo renamed to `.pdf` is refused, because name and content must agree:
 
@@ -938,32 +940,36 @@ Reads are retried up to twice, but not after a 4xx answer, because asking again 
 
 **How it works**
 
-| Risk                                    | Protection                                                                                               |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Stolen database                         | Passwords are bcrypt hashes; files are stored elsewhere                                                  |
-| Script reads the session                | `httpOnly` cookie, content security policy from helmet                                                   |
-| Another site sends requests (CSRF)      | `sameSite: lax`, and writes from another origin are refused                                              |
-| Reading others' orders                  | Owner is part of the query                                                                               |
-| Copied session, blocked account         | Account and session are checked in the database on every request                                         |
-| Harmful upload                          | Name, type and content must agree; optional ClamAV scan; the file opens under a policy that runs nothing |
-| Guessing passwords                      | 10 attempts per 15 minutes for each address and email                                                    |
-| Finding out at login who has an account | Same message and similar timing for a wrong email and a wrong password                                   |
-| Harmful search text                     | Escaped before it is used in a regular expression                                                        |
-| Plain http                              | When `APP_ORIGIN` is https, pages redirect to https and writes are refused                               |
-| Unsafe configuration                    | The server refuses to start                                                                              |
+| Risk                                    | Protection                                                                                                                                                |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stolen database                         | Passwords are bcrypt hashes; files are stored elsewhere                                                                                                   |
+| Script reads the session                | `httpOnly` cookie, content security policy from helmet                                                                                                    |
+| Another site sends requests (CSRF)      | `sameSite: lax`, and writes from another origin are refused                                                                                               |
+| Reading others' orders                  | Owner is part of the query                                                                                                                                |
+| Copied session, blocked account         | Account and session are checked in the database on every request                                                                                          |
+| Harmful upload                          | Name, type and content must agree; PDFs are read in a separate process with limits; optional ClamAV scan; the file opens under a policy that runs nothing |
+| Guessing passwords                      | 10 attempts per 15 minutes for each address and email, 300 for each address                                                                               |
+| Finding out at login who has an account | Same message and similar timing for a wrong email and a wrong password                                                                                    |
+| Harmful search text                     | Escaped before it is used in a regular expression                                                                                                         |
+| Plain http                              | When `APP_ORIGIN` is https, pages redirect to https and writes are refused                                                                                |
+| Unsafe configuration                    | The server refuses to start                                                                                                                               |
 
 _Rate limits_
 
-| Action          | Limit              | Counted per             |
-| --------------- | ------------------ | ----------------------- |
-| Login, sign-up  | 10 in 15 minutes   | Network address + email |
-| Sign-up         | 60 in an hour      | Network address         |
-| Password change | 10 in 15 minutes   | User                    |
-| Opening files   | 200 in 10 minutes  | User                    |
-| Orders          | 15 in 10 minutes   | User                    |
-| Visit counter   | 1000 in 10 minutes | Network address         |
+| Action              | Limit              | Counted per             |
+| ------------------- | ------------------ | ----------------------- |
+| Login, sign-up      | 10 in 15 minutes   | Network address + email |
+| Login               | 300 in 15 minutes  | Network address         |
+| Sign-up             | 60 in an hour      | Network address         |
+| Password change     | 10 in 15 minutes   | User                    |
+| Files, receipt PDFs | 200 in 10 minutes  | User                    |
+| Orders              | 15 in 10 minutes   | User                    |
+| Uploads at once     | 3, and 12 in total | User, whole server      |
+| Visit counter       | 1000 in 10 minutes | Network address         |
 
-A campus often shares one network address. That is why login is not limited by address alone.
+A campus often shares one network address. That is why the strict login limit also counts the email, and the limit for the address alone is high enough for several classes. Both are in `limits.js`.
+
+Passwords are hashed one at a time in a worker thread, so a burst of logins waits in line while the rest of the site keeps answering.
 
 _Bots at sign-up_ meet up to three checks:
 
@@ -1007,15 +1013,15 @@ const QueuePage = lazy(() => import('./pages/shop/QueuePage.jsx'));
 
 **What growing would take**
 
-| Part              | Today                                | With several servers or much more data               |
-| ----------------- | ------------------------------------ | ---------------------------------------------------- |
-| Sessions          | Cookie, checked in MongoDB           | Works as it is                                       |
-| Places and tokens | Guarded in MongoDB                   | Works as it is                                       |
-| Files             | Cloudinary                           | Works as it is                                       |
-| Live events       | One process sends to its own sockets | Needs a shared Socket.io adapter and sticky sessions |
-| Rate limits       | In memory                            | Need a shared store                                  |
-| Uploads           | Up to 10 MB in memory each           | Direct uploads to storage would save memory          |
-| Search by name    | Reads the shop's customers first     | Would need another approach for very long histories  |
+| Part              | Today                                  | With several servers or much more data               |
+| ----------------- | -------------------------------------- | ---------------------------------------------------- |
+| Sessions          | Cookie, checked in MongoDB             | Works as it is                                       |
+| Places and tokens | Guarded in MongoDB                     | Works as it is                                       |
+| Files             | Cloudinary                             | Works as it is                                       |
+| Live events       | One process sends to its own sockets   | Needs a shared Socket.io adapter and sticky sessions |
+| Rate limits       | In memory                              | Need a shared store                                  |
+| Uploads           | Up to 10 MB in memory each, 12 at once | Direct uploads to storage would save memory          |
+| Search by name    | Reads the shop's customers first       | Would need another approach for very long histories  |
 
 **Technologies.** Vite, React `lazy`, TanStack Query, compression, MongoDB indexes.
 
@@ -1031,20 +1037,20 @@ const QueuePage = lazy(() => import('./pages/shop/QueuePage.jsx'));
 
 **How it works.** `npm test` runs Vitest on both sides. Backend tests that need data use a real temporary MongoDB with transactions.
 
-| File                               | Covers                                                                                  |
-| ---------------------------------- | --------------------------------------------------------------------------------------- |
-| `api.test.js`                      | Accounts, access rules, orders, the whole journey, lists, settings, admin               |
-| `permissions.test.js`              | Every route with every role. A new route without a rule fails                           |
-| `admin.test.js`                    | People, moving and removing shopkeepers, closing shops, order list and totals           |
-| `session.test.js`                  | Blocked accounts, ended sessions, temporary passwords                                   |
-| `files.test.js`, `storage.test.js` | Opening files, cleanup, upload rules, virus scan, storage failures                      |
-| `race.test.js`                     | Last place, double clicks, cancel against print, clean-up after failures                |
-| `socket.test.js`                   | Socket login and who receives which event                                               |
-| `cors.test.js`                     | Only the frontend's address is allowed                                                  |
-| `hardening.test.js`                | Search input, reset against password change, live connections of expired sessions       |
-| `launch.test.js`                   | HTTPS, 404 pages, bot protection, visit counting                                        |
-| `unit.test.js`                     | Price, file checks, status rules, schemas, environment, receipt PDF                     |
-| `*.test.js(x)` (frontend)          | Order and sign-up forms, file picker, scanner, cookie banner, badges, rules, formatting |
+| File                               | Covers                                                                                                                                                   |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api.test.js`                      | Accounts, access rules, orders, the whole journey, lists, settings, admin                                                                                |
+| `permissions.test.js`              | Every route with every role. A new route without a rule fails                                                                                            |
+| `admin.test.js`                    | People, moving and removing shopkeepers, closing shops, order list and totals                                                                            |
+| `session.test.js`                  | Blocked accounts, ended sessions, temporary passwords                                                                                                    |
+| `files.test.js`, `storage.test.js` | Opening files, cleanup, upload rules, virus scan, storage failures                                                                                       |
+| `race.test.js`                     | Last place, double clicks, cancel against print, clean-up after failures                                                                                 |
+| `socket.test.js`                   | Socket login and who receives which event                                                                                                                |
+| `cors.test.js`                     | Only the frontend's address is allowed                                                                                                                   |
+| `hardening.test.js`                | Search input, reset against password change, live connections of expired sessions, harmful PDFs, login bursts, uploads at once, cookie and cache headers |
+| `launch.test.js`                   | HTTPS, 404 pages, bot protection, visit counting                                                                                                         |
+| `unit.test.js`                     | Price, file checks, status rules, schemas, environment, receipt PDF                                                                                      |
+| `*.test.js(x)` (frontend)          | Order and sign-up forms, file picker, scanner, cookie banner, badges, rules, formatting                                                                  |
 
 ```js
 const results = await Promise.allSettled([place(a, shop), place(b, shop)]);
@@ -1086,7 +1092,8 @@ The free service sleeps after 15 minutes. Open the site a few minutes before a d
 - Automatic closing is off until `ORDER_EXPIRY_DAYS` is set, 7 is recommended. Until then the files of forgotten orders are kept.
 - Rate limits reset when the server restarts.
 - The visit counter is public, so a script can inflate the visit and sign-up numbers up to its rate limit.
-- Login attempts have no limit per network address alone, so a script that changes the email each time is not slowed down.
+- The 300 logins in 15 minutes are shared by everyone on one network address, so a script on campus Wi-Fi can use them up and keep others there from logging in.
+- PDFs are checked one at a time, for at most 10 seconds each. Harmful files can make other uploads wait, and on a very small server a very complex PDF can be reported as damaged.
 - Receipt numbers are `PX-` plus the token, so two shops can issue the same number.
 - The receipt PDF writes "Rs" for ₹ and "?" for letters its built-in fonts lack. "Print or save as PDF" shows both correctly.
 

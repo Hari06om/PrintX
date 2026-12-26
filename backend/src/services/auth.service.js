@@ -1,12 +1,24 @@
-import bcrypt from 'bcryptjs';
+import { once } from 'node:events';
+import { Worker } from 'node:worker_threads';
 import { ShopRequest } from '../models/ShopRequest.js';
 import { User } from '../models/User.js';
 import { disconnectUser } from '../socket.js';
 import { AppError } from '../utils/AppError.js';
 import { audit } from '../utils/audit.js';
+import { oneAtATime } from '../utils/oneAtATime.js';
 
 const COST = 12;
-export const hashPassword = (password) => bcrypt.hash(password, COST);
+// Hashing is slow on purpose. In a worker and one at a time, a burst of logins waits in line while
+// the rest of the site keeps answering.
+const WORKER = new URL('./password.worker.js', import.meta.url);
+const inTurn = oneAtATime();
+const inWorker = (method, ...args) =>
+  inTurn(async () => {
+    const [result] = await once(new Worker(WORKER, { workerData: { method, args } }), 'message');
+    return result;
+  });
+export const hashPassword = (password) => inWorker('hashSync', password, COST);
+const matchesHash = (password, hash) => inWorker('compareSync', password, hash);
 
 // Compared when the email is unknown, so timing does not reveal which emails exist.
 let dummyHash;
@@ -53,7 +65,7 @@ export async function login({ email, password }) {
   const user = await User.findOne({ email }).select('+passwordHash');
   const request = user ? null : await ShopRequest.findOne({ email }).select('+passwordHash');
   const hash = (user ?? request)?.passwordHash ?? (await getDummyHash());
-  const matches = await bcrypt.compare(password, hash);
+  const matches = await matchesHash(password, hash);
   if (request && matches) throw notApproved(request);
   if (!user || !matches) {
     throw new AppError(401, 'BAD_CREDENTIALS', 'Email or password is incorrect.');
@@ -73,7 +85,7 @@ export async function getUser(id) {
 export async function changePassword({ userId, currentPassword, newPassword }) {
   const user = await User.findById(userId).select('+passwordHash');
   if (!user) throw new AppError(401, 'UNAUTHENTICATED', 'Please log in.');
-  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+  if (!(await matchesHash(currentPassword, user.passwordHash))) {
     throw new AppError(422, 'VALIDATION', 'Check the highlighted fields.', [
       { field: 'currentPassword', message: 'This is not your current password.' },
     ]);
