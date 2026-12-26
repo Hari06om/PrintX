@@ -1,4 +1,7 @@
+import { Fragment } from 'react';
 import { colorLabel, formatDateTime, formatMoney } from '../../utils/format.js';
+import { ENDED } from '../../utils/statusMeta.js';
+import { FileButtons } from '../orders/FileButtons.jsx';
 import { StatusBadge } from '../ui/Badge.jsx';
 import { NextStep } from './NextStep.jsx';
 
@@ -41,26 +44,37 @@ export function QueueTable({ orders, selectedId, onSelect, finished = false }) {
           </thead>
           <tbody>
             {orders.map((o) => (
-              <tr
-                key={o.id}
-                className={`h-16 border-t border-line ${o.id === selectedId ? 'bg-brand-soft' : ''}`}
-              >
-                <td className={cell}>{open(o, 'text-title -ml-2')}</td>
-                <td className={cell}>
-                  <StatusBadge status={o.status} />
-                </td>
-                <td className={`${cell} max-w-32 truncate`}>{o.studentName}</td>
-                <td className={`${cell} whitespace-nowrap tabular-nums`}>{pages(o)}</td>
-                <td className={`${cell} hidden xl:table-cell`}>{colour(o)}</td>
-                <td className={`${cell} tabular-nums`}>{formatMoney(o.totalPricePaise)}</td>
-                <td className={cell}>
-                  {finished ? (
-                    formatDateTime(o.endedAt)
-                  ) : (
-                    <NextStep order={o} className="!min-h-11 !px-4 !text-sm whitespace-nowrap" />
-                  )}
-                </td>
-              </tr>
+              <Fragment key={o.id}>
+                <tr
+                  className={`h-16 border-t border-line ${o.id === selectedId ? 'bg-brand-soft' : ''}`}
+                >
+                  <td className={cell}>{open(o, 'text-title -ml-2')}</td>
+                  <td className={cell}>
+                    <StatusBadge status={o.status} />
+                  </td>
+                  <td className={`${cell} max-w-32 truncate`}>{o.studentName}</td>
+                  <td className={`${cell} whitespace-nowrap tabular-nums`}>{pages(o)}</td>
+                  <td className={`${cell} hidden xl:table-cell`}>{colour(o)}</td>
+                  <td className={`${cell} tabular-nums`}>{formatMoney(o.totalPricePaise)}</td>
+                  <td className={cell}>
+                    {finished ? (
+                      formatDateTime(o.endedAt)
+                    ) : (
+                      <NextStep order={o} className="!min-h-11 !px-4 !text-sm whitespace-nowrap" />
+                    )}
+                  </td>
+                </tr>
+                {!ENDED.includes(o.status) && (
+                  <tr className={o.id === selectedId ? 'bg-brand-soft' : ''}>
+                    <td colSpan={7} className="pr-5 pb-4 pl-7.5">
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="min-w-0 wrap-anywhere text-muted">{o.fileName}</span>
+                        <FileButtons order={o} className="shrink-0" />
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
             ))}
           </tbody>
         </table>
@@ -81,6 +95,7 @@ export function QueueTable({ orders, selectedId, onSelect, finished = false }) {
             ) : (
               <NextStep order={o} className="mt-3 w-full" />
             )}
+            <FileButtons order={o} className="mt-2" />
           </li>
         ))}
       </ul>

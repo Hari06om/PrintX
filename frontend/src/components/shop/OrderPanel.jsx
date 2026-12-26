@@ -5,6 +5,7 @@ import { useOrder } from '../../hooks/useOrders.js';
 import { useUpdateStatus } from '../../hooks/useShopQueue.js';
 import { colorLabel, formatMoney, plural, sidesLabel } from '../../utils/format.js';
 import { notifyError } from '../../utils/notify.js';
+import { ENDED } from '../../utils/statusMeta.js';
 import { FileButtons } from '../orders/FileButtons.jsx';
 import { StatusTimeline } from '../orders/StatusTimeline.jsx';
 import { StatusBadge } from '../ui/Badge.jsx';
@@ -90,6 +91,9 @@ function PanelBody({ order }) {
       <div className="grid gap-2">
         <NextStep order={order} />
         <FileButtons order={order} />
+        {ENDED.includes(order.status) && (
+          <p className="text-sm text-muted">The file was deleted when this order ended.</p>
+        )}
         <Link to={`/orders/${order.id}/receipt`} className={buttonClass('secondary')}>
           <ReceiptText className="size-4" aria-hidden="true" /> View receipt
         </Link>

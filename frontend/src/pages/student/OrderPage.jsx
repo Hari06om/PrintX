@@ -21,7 +21,7 @@ import {
   sidesLabel,
 } from '../../utils/format.js';
 import { notifyError, notifySuccess } from '../../utils/notify.js';
-import { paymentLabel } from '../../utils/statusMeta.js';
+import { ENDED, paymentLabel } from '../../utils/statusMeta.js';
 
 export function OrderPage() {
   const { id } = useParams();
@@ -108,6 +108,9 @@ function OrderDetails({ order }) {
         />
       </Card>
       <FileButtons order={order} />
+      {ENDED.includes(order.status) && (
+        <p className="text-sm text-muted">The file was deleted when this order ended.</p>
+      )}
       <Link to={`/orders/${order.id}/receipt`} className={buttonClass('secondary')}>
         View receipt
       </Link>

@@ -11,6 +11,7 @@ import {
   daysAgo,
   formatDateTime,
   formatMoney,
+  sidesLabel,
   today,
 } from '../../utils/format.js';
 import { paymentLabel, statusMeta } from '../../utils/statusMeta.js';
@@ -142,9 +143,11 @@ function OrderRow({ order }) {
         </p>
         <p className="text-sm wrap-anywhere text-muted">
           {order.shop.name} · {formatDateTime(order.createdAt)}
+          {order.endedAt && ` · Finished ${formatDateTime(order.endedAt)}`}
         </p>
         <p className="text-sm text-muted tabular-nums">
-          {order.pageCount} × {order.copies} pages · {colorLabel(order.options.colorMode)}
+          {order.pageCount} × {order.copies} pages · {colorLabel(order.options.colorMode)},{' '}
+          {sidesLabel(order.options.sides)}
         </p>
       </div>
       <div className="flex flex-col items-end gap-1 max-sm:w-full max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:justify-between">

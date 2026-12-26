@@ -119,6 +119,26 @@ describe('the student who sent the file', () => {
   });
 });
 
+describe('a closed order', () => {
+  it.each(['cancelled', 'rejected', 'not_collected'])('has no file when %s', async (end) => {
+    const { s, k, place } = await world();
+    const id = await place();
+    if (end === 'cancelled') await s.patch(`/api/orders/${id}/cancel`).expect(200);
+    else {
+      if (end === 'not_collected') for (const to of ['printing', 'ready']) await move(k, id, to);
+      await k
+        .patch(`/api/shop/orders/${id}/status`)
+        .send({ status: end, reason: 'Pages are missing' })
+        .expect(200);
+    }
+    for (const who of [s, k]) {
+      await who.get(`/api/orders/${id}/file`).expect(409);
+      await who.get(`/api/orders/${id}/file?download=1`).expect(409);
+    }
+    expect(storage.openPdf).not.toHaveBeenCalled();
+  });
+});
+
 describe('cleanup', () => {
   const DAY = 24 * 60 * 60 * 1000;
   const age = (id, days) =>
