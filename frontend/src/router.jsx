@@ -9,6 +9,7 @@ import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { ChangePasswordPage } from './pages/auth/ChangePasswordPage.jsx';
 import { LoginPage } from './pages/auth/LoginPage.jsx';
 import { RegisterPage } from './pages/auth/RegisterPage.jsx';
+import { RegisterShopPage } from './pages/auth/RegisterShopPage.jsx';
 import { HomePage } from './pages/public/HomePage.jsx';
 import { PrivacyPage } from './pages/public/PrivacyPage.jsx';
 import { TermsPage } from './pages/public/TermsPage.jsx';
@@ -25,6 +26,8 @@ const QueuePage = lazy(() => import('./pages/shop/QueuePage.jsx'));
 const CollectPage = lazy(() => import('./pages/shop/CollectPage.jsx'));
 const SettingsPage = lazy(() => import('./pages/shop/SettingsPage.jsx'));
 const AdminPage = lazy(() => import('./pages/admin/AdminPage.jsx'));
+const PeoplePage = lazy(() => import('./pages/admin/PeoplePage.jsx'));
+const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage.jsx'));
 
 const only = (roles, children) => ({ element: <ProtectedRoute roles={roles} />, children });
 
@@ -50,6 +53,7 @@ export const router = createBrowserRouter([
             children: [
               { path: '/login', element: <LoginPage /> },
               { path: '/register', element: <RegisterPage /> },
+              { path: '/register/shop', element: <RegisterShopPage /> },
             ],
           },
           { path: '/password', element: <ChangePasswordPage /> },
@@ -78,7 +82,14 @@ export const router = createBrowserRouter([
                   { path: '/shop/settings', element: <SettingsPage /> },
                 ],
               ),
-              only(['admin'], [{ path: '/admin', element: <AdminPage /> }]),
+              only(
+                ['admin'],
+                [
+                  { path: '/admin', element: <AdminPage /> },
+                  { path: '/admin/people', element: <PeoplePage /> },
+                  { path: '/admin/orders', element: <AdminOrdersPage /> },
+                ],
+              ),
             ],
           },
         ],

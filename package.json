@@ -19,7 +19,8 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "seed": "npm run seed -w backend",
-    "cleanup": "npm run cleanup -w backend"
+    "cleanup": "npm run cleanup -w backend",
+    "cleanup:preview": "npm run cleanup:preview -w backend"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

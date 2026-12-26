@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { AppError } from './utils/AppError.js';
+import { ACCOUNT_STATUSES, ROLES } from './models/User.js';
 import { STATUSES, WAITING } from './models/Order.js';
+import { EVENTS } from './services/visit.service.js';
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
 const objectId = z.string().regex(OBJECT_ID, 'Invalid id');
@@ -15,10 +17,31 @@ const newPassword = z
 
 const paise = z.number().int().min(1, 'The rate must be above zero.').max(100_000);
 const waitingLimit = z.number().int().min(1).max(200);
+// MongoDB refuses a search that contains a null byte.
+const searchText = z
+  .string()
+  .trim()
+  .max(60)
+  .refine((q) => !q.includes('\0'), 'Invalid search');
 const page = z.coerce.number().int().min(1).max(10_000).default(1);
 
 // No role field: public registration always creates a student.
-export const registerSchema = z.object({ name: personName, email, password: newPassword });
+export const registerSchema = z.object({
+  name: personName,
+  email,
+  password: newPassword,
+  turnstileToken: z.string().max(2048).optional(), // read by middleware/turnstile.js
+});
+
+const shopName = z.string().trim().min(2, 'Enter at least 2 characters.').max(80);
+const shopLocation = z.string().trim().min(2, 'Enter at least 2 characters.').max(120);
+const pricing = z.object({ bwPerPagePaise: paise, colorPerPagePaise: paise });
+
+export const registerShopSchema = registerSchema.extend({
+  shopName,
+  location: shopLocation,
+  pricing,
+});
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().min(1).max(120),
@@ -58,34 +81,66 @@ export const shopSettingsSchema = z
     isOpen: z.boolean(),
     maxWaitingOrders: waitingLimit,
     avgMinutesPerOrder: z.number().int().min(1).max(60),
-    pricing: z.object({ bwPerPagePaise: paise, colorPerPagePaise: paise }).partial(),
+    pricing: pricing.partial(),
     supports: z.object({ color: z.boolean(), duplex: z.boolean() }).partial(),
   })
   .partial();
 
 export const newShopSchema = z.object({
-  name: z.string().trim().min(2, 'Enter at least 2 characters.').max(80),
-  location: z.string().trim().min(2, 'Enter at least 2 characters.').max(120),
+  name: shopName,
+  location: shopLocation,
   maxWaitingOrders: waitingLimit.default(20),
-  pricing: z.object({ bwPerPagePaise: paise, colorPerPagePaise: paise }),
+  pricing,
 });
+export const adminShopSchema = z
+  .object({
+    name: shopName,
+    location: shopLocation,
+    maxWaitingOrders: waitingLimit,
+    pricing: pricing.partial(),
+    closedByAdmin: z.boolean(),
+  })
+  .partial();
+export const moveShopkeeperSchema = z.object({ shopId: objectId });
 export const newShopkeeperSchema = z.object({ name: personName, email, shopId: objectId });
 
-export const visitSchema = z.object({ page: z.string().min(1).max(200) });
+export const accountStatusSchema = z.object({ status: z.enum(ACCOUNT_STATUSES) });
 
+export const visitSchema = z.union([
+  z.strictObject({ page: z.string().min(1).max(200) }),
+  z.strictObject({ event: z.enum(EVENTS) }),
+]);
+
+const statusList = z
+  .string()
+  .transform((s) => s.split(','))
+  .pipe(z.array(z.enum(STATUSES)));
 export const shopListQuery = z.object({ open: z.enum(['true', 'false']).optional() });
 export const myOrdersQuery = z.object({ page, group: z.enum(['active', 'past']).optional() });
 export const shopOrdersQuery = z.object({
   page,
-  status: z
-    .string()
-    .transform((s) => s.split(','))
-    .pipe(z.array(z.enum(STATUSES)))
-    .optional(),
+  status: statusList.optional(),
   token: z.coerce.number().int().min(1).optional(),
-  q: z.string().trim().max(60).optional(),
+  q: searchText.optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
+});
+export const orderSummaryQuery = z.object({
+  shopId: objectId.optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+});
+export const adminOrdersQuery = orderSummaryQuery.extend({
+  page,
+  status: statusList.optional(),
+  payment: z.enum(['paid', 'unpaid']).optional(),
+  q: searchText.optional(),
+});
+export const usersQuery = z.object({
+  page,
+  role: z.enum(ROLES).optional(),
+  blocked: z.literal('true').optional(),
+  q: searchText.optional(),
 });
 export const DEFAULT_QUEUE_STATUSES = WAITING;
 

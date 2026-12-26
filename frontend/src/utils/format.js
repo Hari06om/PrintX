@@ -35,8 +35,11 @@ export function dayStart(yyyyMmDd, addDays = 0) {
   const [y, m, d] = yyyyMmDd.split('-').map(Number);
   return new Date(y, m - 1, d + addDays).toISOString();
 }
-export function today() {
-  const now = new Date();
+/** The local calendar day, some days ago, as a date field needs it. */
+export function daysAgo(days) {
+  const day = new Date();
+  day.setDate(day.getDate() - days);
   const two = (n) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  return `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
 }
+export const today = () => daysAgo(0);

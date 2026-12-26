@@ -51,11 +51,11 @@ export function FileDrop({ file, onFile, error, detail, progress = null }) {
           }}
         />
         {file ? (
-          <div className="rounded-card border border-line bg-surface p-4">
+          <div className="rounded-card panel p-5">
             <div className="flex items-center gap-3">
-              <Icon className="size-8 shrink-0 text-link" aria-hidden="true" />
+              <Icon className="size-8 shrink-0 text-ink" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-ink">{file.name}</p>
+                <p className="truncate font-medium text-ink">{file.name}</p>
                 <p className="text-sm text-muted">
                   {formatBytes(file.size)}
                   {detail && ` · ${detail}`}
@@ -80,12 +80,12 @@ export function FileDrop({ file, onFile, error, detail, progress = null }) {
         ) : (
           <label
             htmlFor={id}
-            className={`flex cursor-pointer flex-col items-center gap-2 rounded-card border-2 border-dashed p-8 text-center peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-link hover:border-link hover:bg-brand-soft ${
-              over ? 'border-link bg-brand-soft' : 'border-field bg-surface'
+            className={`flex cursor-pointer flex-col items-center gap-2 rounded-card border-2 border-dashed p-10 text-center peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-link hover:border-ink ${
+              over ? 'border-ink bg-brand-soft' : 'border-field bg-surface'
             }`}
           >
-            <Upload className="size-8 text-link" aria-hidden="true" />
-            <span className="font-semibold text-ink">Choose a PDF or photo</span>
+            <Upload className="size-8 text-ink" aria-hidden="true" />
+            <span className="font-medium text-ink">Choose a PDF or photo</span>
             <span className="text-sm text-muted">
               or drag it here. PDF, JPG or PNG, up to 10 MB.
             </span>

@@ -4,7 +4,7 @@ import { Button } from './Button.jsx';
 
 /** Grey placeholder in the shape of the content. */
 export const Skeleton = ({ className = '' }) => (
-  <div aria-hidden="true" className={`animate-pulse rounded-control bg-line ${className}`} />
+  <div aria-hidden="true" className={`animate-pulse rounded-tile bg-surface ${className}`} />
 );
 
 export function SkeletonList({ count = 3, className = 'h-24', label = 'Loading' }) {

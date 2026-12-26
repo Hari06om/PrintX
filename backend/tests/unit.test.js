@@ -1,3 +1,5 @@
+import { deflateSync } from 'node:zlib';
+import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { loadEnv } from '../src/config/env.js';
 import { inspectFile, inspectPdf } from '../src/services/pdf.service.js';
@@ -40,6 +42,26 @@ describe('file check', () => {
 
   it('counts the pages of a real PDF', async () => {
     expect(await inspectPdf(await makePdf(12))).toEqual({ pageCount: 12 });
+  });
+  it('refuses a small PDF that unpacks into a huge one', async () => {
+    const packed = deflateSync(Buffer.alloc(100 * 1024 * 1024, ' '));
+    const [start, end] = (await makePdf()).toString('latin1').split(/(?=xref\n)/);
+    const bomb = Buffer.concat([
+      Buffer.from(
+        `${start}99 0 obj\n<</Type/ObjStm/N 0/First 0/Filter/FlateDecode/Length ${packed.length}>>\nstream\n`,
+        'latin1',
+      ),
+      packed,
+      Buffer.from(`\nendstream\nendobj\n${end}`, 'latin1'),
+    ]);
+    expect(bomb.length).toBeLessThan(200 * 1024);
+    expect(await code(inspectPdf(bomb))).toBe('PDF_UNREADABLE');
+  });
+  it('still reads a PDF with compressed objects', async () => {
+    const pdf = await PDFDocument.create();
+    for (let i = 0; i < 300; i += 1) pdf.addPage();
+    const file = Buffer.from(await pdf.save({ useObjectStreams: true }));
+    expect(await inspectPdf(file)).toEqual({ pageCount: 300 });
   });
   it('gives renamed, damaged and locked files different errors', async () => {
     const pdf = await makePdf(3);

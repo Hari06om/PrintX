@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
 import { v2 as cloudinary } from 'cloudinary'; // reads CLOUDINARY_URL
 import { AppError } from '../utils/AppError.js';
 import * as local from './storage.local.js';
@@ -21,12 +22,35 @@ export function uploadPdf(buffer, extension = 'pdf') {
   });
 }
 
-export function signedPdfUrl(publicId, seconds = 300) {
-  const expires_at = Math.floor(Date.now() / 1000) + seconds;
-  const url = useLocal()
-    ? local.signedUrl(publicId, expires_at)
-    : cloudinary.utils.private_download_url(publicId, '', { ...kind, expires_at });
-  return { url, expiresAt: new Date(expires_at * 1000).toISOString() };
+const OPEN_TIMEOUT_MS = 20_000;
+
+/** Cloudinary's link stays on the server: it holds the API key and works for anyone who has it. */
+async function openRemote(publicId) {
+  const expires_at = Math.floor(Date.now() / 1000) + 60;
+  const url = cloudinary.utils.private_download_url(publicId, '', { ...kind, expires_at });
+  const abort = new AbortController();
+  // Only for the answer to start. A slow phone may take longer to receive the file.
+  const timer = setTimeout(() => abort.abort(), OPEN_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: abort.signal });
+    if (!res.ok || !res.body) {
+      await res.body?.cancel();
+      throw new Error(`Cloudinary answered ${res.status}`);
+    }
+    return Readable.fromWeb(res.body);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The file as a stream. The caller has already checked who is asking. */
+export async function openPdf(publicId) {
+  try {
+    return await (useLocal() ? local.open(publicId) : openRemote(publicId));
+  } catch (err) {
+    console.error('File open failed', err.code ?? err.message);
+    throw new AppError(502, 'STORAGE_FAILED', 'The file could not be opened. Please try again.');
+  }
 }
 
 /** Resolves only when the file is really gone, so `file.deletedAt` can be trusted. */

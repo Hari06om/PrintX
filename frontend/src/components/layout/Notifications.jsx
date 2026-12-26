@@ -15,6 +15,7 @@ export function Notifications() {
           borderColor: 'var(--color-line)',
           fontFamily: 'inherit',
           fontSize: 14,
+          borderRadius: 20,
         },
       }}
       className="no-print"

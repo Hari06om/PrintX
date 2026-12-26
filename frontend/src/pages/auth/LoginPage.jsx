@@ -1,11 +1,11 @@
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router';
+import { SignUpLink } from '../../components/site/SignUpLink.jsx';
 import { Button } from '../../components/ui/Button.jsx';
-import { Input } from '../../components/ui/Field.jsx';
+import { EmailInput } from '../../components/ui/EmailInput.jsx';
 import { PasswordInput } from '../../components/ui/PasswordInput.jsx';
 import { useAuth } from '../../context/auth.js';
+import { emailRules } from '../../utils/rules.js';
 import { AuthCard, FormError } from './AuthCard.jsx';
-import { emailRules } from './rules.js';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -25,18 +25,13 @@ export function LoginPage() {
       description="Log in to PrintX to order printouts and follow your place in the queue."
       footer={
         <>
-          New here?{' '}
-          <Link to="/register" className="font-semibold text-link underline">
-            Create a student account
-          </Link>
+          New here? <SignUpLink plain className="font-medium text-link underline" />
         </>
       }
     >
       <form onSubmit={handleSubmit(submit)} noValidate className="grid gap-4">
         <FormError message={errors.root?.message} />
-        <Input
-          label="Email"
-          type="email"
+        <EmailInput
           autoComplete="email"
           error={errors.email?.message}
           {...register('email', emailRules)}

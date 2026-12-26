@@ -30,7 +30,7 @@ const validCopies = (v) => /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 50;
 
 function OrderForm({ shop }) {
   const navigate = useNavigate();
-  const [requestId] = useState(() => crypto.randomUUID()); // one per form, so a retry is safe
+  const [lastTry, setLastTry] = useState(null); // { values, requestId }
   const [progress, setProgress] = useState(null);
   const placeOrder = usePlaceOrder();
   const {
@@ -58,6 +58,11 @@ function OrderForm({ shop }) {
     pageCount && validCopies(copies) ? pageCount * Number(copies) * unitPaise : null;
 
   const submit = (values) => {
+    // The same order keeps its key, so a retry is safe. A changed one is a new order: with the old
+    // key the server would answer with the order it may have saved before.
+    const same = lastTry && Object.keys(values).every((k) => values[k] === lastTry.values[k]);
+    const requestId = same ? lastTry.requestId : crypto.randomUUID();
+    setLastTry({ values, requestId });
     setProgress(0);
     placeOrder.mutate(
       {
@@ -86,7 +91,7 @@ function OrderForm({ shop }) {
       className="mx-auto max-w-[560px] max-sm:pb-20 lg:max-w-none"
     >
       <PageHeader title="New order" subtitle={`${shop.name}, ${shop.location}`} />
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] lg:gap-8">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:gap-15">
         <div className="grid grid-cols-1 gap-6">
           <Controller
             name="file"
@@ -126,19 +131,23 @@ function OrderForm({ shop }) {
               },
             ]}
           />
-          {shop.supports.duplex && (
+          {(shop.supports.duplex || sides === 'double') && (
             <Segmented
               label="Sides"
               value={sides}
               onChange={(v) => setValue('sides', v)}
               options={[
                 { value: 'single', label: 'Single-sided' },
-                { value: 'double', label: 'Double-sided' },
+                {
+                  value: 'double',
+                  label: shop.supports.duplex ? 'Double-sided' : 'Double-sided not available',
+                  disabled: !shop.supports.duplex,
+                },
               ]}
             />
           )}
         </div>
-        <div className="grid gap-4 lg:max-w-sm">
+        <div className="grid gap-5">
           <PriceSummary
             pageCount={pageCount}
             counting={Boolean(file) && pages.isFetching}
@@ -147,7 +156,7 @@ function OrderForm({ shop }) {
             estimatePaise={estimatePaise}
           />
           {(failure || unavailable) && (
-            <div role="alert" className="rounded-card bg-danger-soft p-4 text-danger">
+            <div role="alert" className="rounded-card bg-danger-soft p-5 text-danger">
               <p>
                 {unavailable
                   ? `${shop.accepting ? 'This shop is now full or closed' : shopState(shop).reason}. Choose another shop.`
@@ -165,7 +174,7 @@ function OrderForm({ shop }) {
               )}
             </div>
           )}
-          <div className="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(65px+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:border-t max-sm:border-line max-sm:bg-surface max-sm:p-3">
+          <div className="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[calc(65px+env(safe-area-inset-bottom))] max-sm:z-10 max-sm:border-t max-sm:border-line max-sm:bg-paper max-sm:p-3">
             <Button
               type="submit"
               className="w-full"

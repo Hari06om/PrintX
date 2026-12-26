@@ -39,7 +39,7 @@ export function ChangePasswordPage() {
       intro={temporary && 'You logged in with a temporary password. Replace it to continue.'}
       footer={
         !temporary && (
-          <Link to={homeOf(user)} className="font-semibold text-link underline">
+          <Link to={homeOf(user)} className="font-medium text-link underline">
             Go back
           </Link>
         )
@@ -55,7 +55,7 @@ export function ChangePasswordPage() {
         <PasswordInput
           label="New password"
           autoComplete="new-password"
-          help="At least 8 characters."
+          minLength={8}
           error={errors.newPassword?.message}
           {...register('newPassword', newPasswordRules)}
         />

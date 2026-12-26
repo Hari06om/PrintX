@@ -37,7 +37,7 @@ export function RejectModal({ order, onClose }) {
               key={reason}
               type="button"
               onClick={() => setValue('reason', reason, { shouldValidate: true })}
-              className="min-h-11 rounded-full border border-field px-3 text-sm font-semibold text-ink hover:bg-brand-soft"
+              className="min-h-11 rounded-full bg-input px-4 text-sm font-medium text-on-input hover:bg-brand-soft hover:text-ink"
             >
               {reason}
             </button>
@@ -48,7 +48,7 @@ export function RejectModal({ order, onClose }) {
             <textarea
               rows={3}
               maxLength={200}
-              className={inputClass}
+              className={`${inputClass} min-h-25`}
               {...field}
               {...register('reason', {
                 validate: (v) => v.trim().length >= 3 || 'Give a reason of at least 3 characters.',

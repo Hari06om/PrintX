@@ -1,17 +1,19 @@
 import { parseCookie } from 'cookie';
 import { Server } from 'socket.io';
 import { corsOptions } from './config/cors.js';
-import { verifySession } from './middleware/auth.js';
+import { assertOwnPassword, verifySession } from './middleware/auth.js';
 import { Shop } from './models/Shop.js';
 
 let io;
 
 export function startSockets(httpServer) {
   io = new Server(httpServer, { cors: corsOptions() });
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     try {
       const { session } = parseCookie(socket.handshake.headers.cookie ?? '');
-      socket.data.user = verifySession(session);
+      const user = await verifySession(session);
+      assertOwnPassword(user);
+      socket.data.user = user;
       next();
     } catch {
       next(new Error('UNAUTHENTICATED'));
@@ -19,12 +21,18 @@ export function startSockets(httpServer) {
   });
   io.on('connection', (socket) => {
     // The server picks rooms from the session, never the client.
-    const { id, role, shopId } = socket.data.user;
-    socket.join(['shops', `user:${id}`]);
+    const { id, role, shopId, sessionId, expiresAt } = socket.data.user;
+    socket.join(['shops', `user:${id}`, `session:${sessionId}`]);
     if (role === 'shopkeeper') socket.join(`shop:${shopId}`);
+    const timer = setTimeout(() => socket.disconnect(true), expiresAt - Date.now());
+    socket.on('disconnect', () => clearTimeout(timer));
   });
   return io;
 }
+
+/** Live connections are checked only when they open, so an ended session closes its own. */
+export const disconnectUser = (id) => io?.in(`user:${id}`).disconnectSockets(true);
+export const disconnectSession = (id) => io?.in(`session:${id}`).disconnectSockets(true);
 
 /** Events are only hints to refetch, so a failure here must never fail a saved change. */
 async function quietly(work) {

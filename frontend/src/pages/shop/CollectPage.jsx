@@ -65,7 +65,7 @@ export default function CollectPage() {
       {!order && !fromQueue && (
         <div className="grid gap-6">
           {problem ? (
-            <div role="alert" className="rounded-card bg-danger-soft p-4 text-danger">
+            <div role="alert" className="rounded-card bg-danger-soft p-5 text-danger">
               <p>{problem}</p>
               <Button variant="secondary" className="mt-3" onClick={restart}>
                 Scan again
@@ -93,7 +93,7 @@ function TokenForm({ busy, onFind }) {
     <form
       noValidate
       onSubmit={handleSubmit(({ token }) => onFind(token.trim()))}
-      className="grid gap-3"
+      className="grid gap-2.5"
     >
       <Input
         label="Or enter the token"

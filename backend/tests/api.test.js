@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
@@ -20,7 +21,7 @@ import {
 vi.mock('../src/services/storage.service.js', () => ({
   uploadPdf: async (_b, ext) => `test/${crypto.randomUUID()}.${ext}`,
   deletePdf: async () => {},
-  signedPdfUrl: (id) => ({ url: `https://files.test/${id}`, expiresAt: new Date().toISOString() }),
+  openPdf: async () => Readable.from([Buffer.from('%PDF-the-file')]),
 }));
 
 const app = createApp();
@@ -133,11 +134,11 @@ describe('access rules', () => {
       await other.s.get(`/api/orders/${path}`).expect(404);
       await other.k.get(`/api/orders/${path}`).expect(404);
     }
-    await mine.s.get(`/api/orders/${id}/file`).expect(403);
+    await other.s.get(`/api/orders/${id}/file`).expect(404);
     await other.k.get(`/api/orders/${id}/file`).expect(404);
-    const link = await mine.k.get(`/api/orders/${id}/file`).expect(200);
-    expect(link.headers['cache-control']).toBe('no-store');
-    expect(link.body.url).toMatch(/^https:\/\/files\.test/);
+    await request(app).get(`/api/orders/${id}/file`).expect(401);
+    const admin = await loginAs(app, await makeUser({ role: 'admin' }));
+    await admin.get(`/api/orders/${id}/file`).expect(403);
 
     await other.s.patch(`/api/orders/${id}/cancel`).expect(404);
     await setStatus(other.k, id, { status: 'printing' }).expect(404);

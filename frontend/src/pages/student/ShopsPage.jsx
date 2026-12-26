@@ -3,7 +3,7 @@ import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States.jsx';
 import { useShops } from '../../hooks/useShops.js';
 
-const grid = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3';
+const grid = 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3';
 
 export function ShopsPage() {
   const { data: shops, error, refetch } = useShops();
@@ -23,7 +23,7 @@ export function ShopsPage() {
         <div role="status" className={grid}>
           <span className="sr-only">Loading shops</span>
           {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-56" />
+            <Skeleton key={i} className="h-80" />
           ))}
         </div>
       )}

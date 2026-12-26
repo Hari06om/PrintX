@@ -5,8 +5,7 @@ import { LiveContext } from '../../context/live.js';
 import { useLiveQueue } from '../../hooks/useLiveQueue.js';
 import { useOnline } from '../../hooks/useOnline.js';
 import { SkeletonList } from '../ui/States.jsx';
-import { ShopLayout } from './ShopLayout.jsx';
-import { StudentLayout } from './StudentLayout.jsx';
+import { AppLayout } from './AppLayout.jsx';
 
 export function AppShell() {
   const { user } = useAuth();
@@ -19,22 +18,21 @@ export function AppShell() {
 function LiveShell({ user }) {
   const live = useLiveQueue(user);
   const online = useOnline();
-  const Layout = user.role === 'shopkeeper' ? ShopLayout : StudentLayout;
   return (
     <LiveContext value={live}>
       {!online && (
         <p
           role="status"
-          className="no-print sticky top-0 z-40 bg-wait-soft px-4 py-2 text-center text-sm font-semibold text-wait"
+          className="no-print sticky top-0 z-40 bg-wait-soft px-4 py-2 text-center text-sm font-medium text-wait"
         >
           You are offline. Showing the last known queue.
         </p>
       )}
-      <Layout>
+      <AppLayout>
         <Suspense fallback={<SkeletonList />}>
           <Outlet />
         </Suspense>
-      </Layout>
+      </AppLayout>
       <ScrollRestoration />
     </LiveContext>
   );

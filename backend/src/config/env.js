@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+const blankIsUnset = (schema) => z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
+
 const schema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -16,6 +18,10 @@ const schema = z
       .string()
       .regex(/^cloudinary:\/\/[^:]+:[^@]+@.+$/, 'must look like cloudinary://KEY:SECRET@NAME')
       .optional(),
+    TURNSTILE_SECRET_KEY: z.string().optional(),
+    ORDER_EXPIRY_DAYS: blankIsUnset(z.coerce.number().int().min(1).max(365)),
+    CLAMAV_HOST: z.string().optional(),
+    CLAMAV_PORT: blankIsUnset(z.coerce.number().int().min(1).max(65535)),
     STORAGE_DRIVER: z.enum(['cloudinary', 'local']).default('cloudinary'),
   })
   .superRefine((env, ctx) => {

@@ -8,12 +8,12 @@ export function Field({ label, help, error, children }) {
     [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(' ') || undefined;
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-semibold text-ink">
+      <label htmlFor={id} className="mb-2 block text-xs font-medium text-ink">
         {label}
       </label>
       {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-danger">
+        <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-error">
           {error}
         </p>
       )}
@@ -26,10 +26,46 @@ export function Field({ label, help, error, children }) {
   );
 }
 
-export function Input({ label, help, error, className = '', ...props }) {
+/** Sits inside the left edge of a field, in a `relative` box. The field needs `pl-12`. */
+export function FieldIcon({ icon: Icon }) {
+  return (
+    <Icon
+      aria-hidden="true"
+      className="pointer-events-none absolute top-1/2 left-4.5 size-5 -translate-y-1/2 text-on-input/60"
+    />
+  );
+}
+
+export function Input({ label, help, error, icon, className = '', ...props }) {
   return (
     <Field label={label} help={help} error={error}>
-      {(field) => <input {...field} {...props} className={`${inputClass} ${className}`} />}
+      {(field) => (
+        <div className="relative">
+          {icon && <FieldIcon icon={icon} />}
+          <input
+            {...field}
+            {...props}
+            className={`${inputClass} ${icon ? 'pl-12' : ''} ${className}`}
+          />
+        </div>
+      )}
+    </Field>
+  );
+}
+
+/** options: [value, label] pairs */
+export function Select({ label, help, error, options, className = '', ...props }) {
+  return (
+    <Field label={label} help={help} error={error}>
+      {(field) => (
+        <select {...field} {...props} className={`${inputClass} ${className}`}>
+          {options.map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </select>
+      )}
     </Field>
   );
 }

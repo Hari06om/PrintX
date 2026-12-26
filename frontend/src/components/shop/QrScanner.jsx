@@ -47,8 +47,7 @@ export function QrScanner({ onCode, children }) {
   }
   return (
     <div>
-      {' '}
-      <div className="relative overflow-hidden rounded-card bg-sidebar">
+      <div className="relative overflow-hidden rounded-card bg-black">
         <video
           ref={videoRef}
           muted

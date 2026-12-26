@@ -6,7 +6,6 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useLiveInterval } from '../context/live.js';
-import { backendLink } from '../config/api.js';
 import { api } from '../services/api.js';
 
 export function useOwnShop() {
@@ -65,24 +64,6 @@ export function useFindForCollection() {
       }
       const { orders } = await api(`/shop/orders?token=${encodeURIComponent(token)}`);
       return orders[0] ?? null;
-    },
-  });
-}
-
-/** Opens the tab during the click, then sends it to the link, so pop-up blockers allow it. */
-export function useOpenFile() {
-  return useMutation({
-    mutationFn: async (orderId) => {
-      const tab = window.open('', '_blank');
-      try {
-        const { url } = await api(`/orders/${orderId}/file`);
-        if (!tab) throw new Error('Allow pop-ups for this site to open files.');
-        tab.opener = null;
-        tab.location.replace(backendLink(url));
-      } catch (err) {
-        tab?.close();
-        throw err;
-      }
     },
   });
 }

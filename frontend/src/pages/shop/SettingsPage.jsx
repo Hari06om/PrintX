@@ -13,7 +13,7 @@ import { rateRules, wholeNumber } from '../../utils/rules.js';
 export default function SettingsPage() {
   const { data: shop, error, refetch } = useOwnShop();
   return (
-    <div className="max-w-[560px]">
+    <div className="mx-auto max-w-[660px]">
       <PageHeader title="Settings" />
       {shop && (
         <div className="grid gap-6">
@@ -69,7 +69,12 @@ function SettingsForm({ shop }) {
     handleSubmit,
     reset,
     formState: { errors, isDirty },
-  } = useForm({ defaultValues: toForm(shop) });
+  } = useForm({
+    defaultValues: toForm(shop),
+    // The admin can change the shop too. Fields that were not touched here follow along.
+    values: toForm(shop),
+    resetOptions: { keepDirtyValues: true, keepDirty: true },
+  });
   const limit = Number(useWatch({ control, name: 'maxWaitingOrders' }));
 
   const save = (v) =>
@@ -101,7 +106,7 @@ function SettingsForm({ shop }) {
             {...register('maxWaitingOrders', wholeNumber(1, 200))}
           />
           {limit >= 1 && limit <= shop.waitingCount && (
-            <p role="status" className="mt-2 rounded-control bg-wait-soft p-3 text-sm text-wait">
+            <p role="status" className="mt-2 rounded-tile bg-wait-soft p-4 text-sm text-wait">
               {plural(shop.waitingCount, 'order')} {shop.waitingCount === 1 ? 'is' : 'are'} waiting.
               New orders start again when fewer than {limit} remain.
             </p>

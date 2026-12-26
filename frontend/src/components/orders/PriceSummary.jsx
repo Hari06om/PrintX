@@ -5,7 +5,7 @@ import { Card } from '../ui/Card.jsx';
 export function PriceSummary({ pageCount, counting, copies, unitPaise, estimatePaise }) {
   return (
     <Card aria-live="polite">
-      <h2 className="mb-2 text-section font-semibold text-ink">Price</h2>
+      <h2 className="mb-2 text-title font-bold text-ink">Price</h2>
       {estimatePaise === null ? (
         <p className="text-muted">
           {counting
@@ -17,7 +17,7 @@ export function PriceSummary({ pageCount, counting, copies, unitPaise, estimateP
           <p>
             {plural(pageCount, 'page')} × {copies} × {formatMoney(unitPaise)}
           </p>
-          <p className="text-title font-bold text-ink">{formatMoney(estimatePaise)}</p>
+          <p className="text-4xl leading-none font-bold text-ink">{formatMoney(estimatePaise)}</p>
         </div>
       )}
       <p className="mt-2 text-sm text-muted">Pay at the counter when you collect.</p>

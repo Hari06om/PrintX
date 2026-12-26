@@ -1,7 +1,8 @@
 import * as visitService from '../services/visit.service.js';
 
 export async function count(req, res) {
-  await visitService.countVisit(req.body.page);
+  const { page, event } = req.body;
+  await (event ? visitService.countEvent(event) : visitService.countVisit(page));
   res.status(204).end();
 }
 

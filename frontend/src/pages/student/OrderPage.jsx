@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { CollectionQr } from '../../components/orders/CollectionQr.jsx';
+import { FileButtons } from '../../components/orders/FileButtons.jsx';
 import { StatusTimeline } from '../../components/orders/StatusTimeline.jsx';
 import { StatusBadge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -20,7 +21,7 @@ import {
   sidesLabel,
 } from '../../utils/format.js';
 import { notifyError, notifySuccess } from '../../utils/notify.js';
-import { paymentLabel } from '../../utils/statusMeta.js';
+import { ENDED, paymentLabel } from '../../utils/statusMeta.js';
 
 export function OrderPage() {
   const { id } = useParams();
@@ -47,20 +48,20 @@ function OrderDetails({ order }) {
       <div className="flex items-start justify-between gap-4" aria-live="polite">
         <div>
           <p className="text-muted">Your token</p>
-          <p className="text-token font-bold text-ink tabular-nums">{order.tokenNumber}</p>
+          <p className="font-serif text-token text-ink tabular-nums">{order.tokenNumber}</p>
         </div>
         <StatusBadge status={order.status} forStudent />
       </div>
 
       {priceChanged && (
-        <p role="status" className="rounded-card bg-wait-soft p-4 text-wait">
+        <p role="status" className="rounded-card bg-wait-soft p-5 text-wait">
           The final price is {formatMoney(order.totalPricePaise)}, not the estimated{' '}
           {formatMoney(estimate)}, because the shop&apos;s count or rate was different.
         </p>
       )}
       {order.queuePosition && (
         <Card>
-          <p className="text-section font-semibold text-ink">
+          <p className="text-title font-bold text-ink">
             You are {formatOrdinal(order.queuePosition)} in the queue
           </p>
           <p className="text-muted">
@@ -71,9 +72,17 @@ function OrderDetails({ order }) {
       {order.collectionCode && (
         <CollectionQr code={order.collectionCode} shopName={order.shop.name} />
       )}
+      {order.expired && (
+        <Card>
+          <p className="font-medium text-ink">This order was closed automatically</p>
+          <p className="text-muted">
+            Nothing happened with it for several days. Its file is deleted.
+          </p>
+        </Card>
+      )}
       {order.status === 'rejected' && (
-        <div className="rounded-card bg-danger-soft p-4 text-danger">
-          <p className="font-semibold">The shop could not print this order</p>
+        <div className="rounded-card bg-danger-soft p-5 text-danger">
+          <p className="font-medium">The shop could not print this order</p>
           <p className="mt-1 wrap-anywhere">{order.rejectionReason}</p>
           <Link to={`/shops/${order.shopId}/order`} className={buttonClass('secondary', 'mt-3')}>
             Order again
@@ -85,7 +94,7 @@ function OrderDetails({ order }) {
         <StatusTimeline status={order.status} history={order.statusHistory} />
       </Card>
       <Card>
-        <h2 className="mb-3 text-section font-semibold text-ink">Print details</h2>
+        <h2 className="mb-3 text-title font-bold text-ink">Print details</h2>
         <DetailList
           rows={[
             ['Shop', order.shop.name],
@@ -98,6 +107,10 @@ function OrderDetails({ order }) {
           ]}
         />
       </Card>
+      <FileButtons order={order} />
+      {ENDED.includes(order.status) && (
+        <p className="text-sm text-muted">The file was deleted when this order ended.</p>
+      )}
       <Link to={`/orders/${order.id}/receipt`} className={buttonClass('secondary')}>
         View receipt
       </Link>

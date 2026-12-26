@@ -10,11 +10,11 @@ import { shopState } from './shopState.js';
 export function ShopCard({ shop }) {
   const state = shopState(shop);
   return (
-    <Card as="li" className="flex flex-col gap-4">
+    <Card as="li" className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-section font-semibold text-ink">{shop.name}</h2>
-          <p className="flex items-center gap-1 text-sm text-muted">
+          <h2 className="text-title font-bold text-ink">{shop.name}</h2>
+          <p className="flex items-center mt-1 gap-1.5 text-xs text-muted">
             <MapPin className="size-4 shrink-0" aria-hidden="true" /> {shop.location}
           </p>
         </div>
@@ -28,7 +28,7 @@ export function ShopCard({ shop }) {
             {/* The key restarts the highlight each time the count changes. */}
             <span
               key={shop.waitingCount}
-              className="count-changed rounded-control text-[32px] leading-10 font-bold text-ink tabular-nums"
+              className="count-changed rounded-control font-serif text-hero leading-none text-ink tabular-nums"
             >
               {shop.waitingCount}
             </span>{' '}
@@ -57,7 +57,7 @@ export function ShopCard({ shop }) {
           Print here
         </Link>
       ) : (
-        <p className="flex min-h-11 items-center justify-center rounded-control bg-done-soft px-4 font-semibold text-done">
+        <p className="flex min-h-12.5 items-center justify-center rounded-control bg-done-soft px-4 font-medium text-done">
           {state.reason}
         </p>
       )}

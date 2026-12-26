@@ -20,25 +20,37 @@ Every error has one shape. The app reacts to `code`; people read `message`.
 | ---- | ------------------------------------------------------------------------------------------ |
 | 400  | `BAD_JSON`, `BAD_UPLOAD`, `BAD_REQUEST`                                                    |
 | 401  | `UNAUTHENTICATED`, `BAD_CREDENTIALS`                                                       |
-| 403  | `FORBIDDEN`, `BAD_ORIGIN`, `WRONG_SHOP`, `HTTPS_REQUIRED`                                                    |
+| 403  | `FORBIDDEN`, `BAD_ORIGIN`, `WRONG_SHOP`, `HTTPS_REQUIRED`, `SHOP_PENDING`, `SHOP_DECLINED`, `ACCOUNT_BLOCKED`, `PASSWORD_CHANGE_REQUIRED`, `SHOP_CLOSED_BY_ADMIN` |
 | 404  | `NOT_FOUND`: missing, or not yours                                                         |
-| 409  | `SHOP_UNAVAILABLE`, `ACTIVE_LIMIT`, `INVALID_TRANSITION`, `NOT_READY`, `EMAIL_TAKEN`       |
+| 409  | `SHOP_UNAVAILABLE`, `ACTIVE_LIMIT`, `INVALID_TRANSITION`, `NOT_READY`, `EMAIL_TAKEN`, `REQUEST_PENDING`       |
 | 413  | `FILE_TOO_LARGE`                                                                           |
-| 422  | `VALIDATION`, `NOT_A_PDF`, `NOT_AN_IMAGE`, `PDF_LOCKED`, `PDF_UNREADABLE`, `OPTION_UNAVAILABLE`, `SPAM_CHECK` |
-| 429  | `TOO_MANY_REQUESTS`                                                                        |
-| 5xx  | `INTERNAL` (500), `STORAGE_FAILED` (502)                                                   |
+| 422  | `VALIDATION`, `NOT_A_PDF`, `NOT_AN_IMAGE`, `PDF_LOCKED`, `PDF_UNREADABLE`, `OPTION_UNAVAILABLE`, `FILE_INFECTED`, `SPAM_CHECK`: a bot check refused the sign-up |
+| 429  | `TOO_MANY_REQUESTS`: a rate limit, or more than 3 uploads at once                         |
+| 5xx  | `INTERNAL` (500), `STORAGE_FAILED` (502), `CHECK_UNAVAILABLE` (503): Cloudflare could not be asked, `SCAN_UNAVAILABLE` (503): the virus scanner could not be asked, `SERVER_BUSY` (503): too many uploads at once, try again |
 
 ## Accounts
 
 | Endpoint              | Who      | Request                            | Response                                |
 | --------------------- | -------- | ---------------------------------- | --------------------------------------- |
-| `POST /auth/register` | Public   | `{ name, email, password }`        | 201 `{ user }`. Always a student        |
+| `POST /auth/register` | Public   | `{ name, email, password, turnstileToken? }` | 201 `{ user }`. Always a student        |
+| `POST /auth/register-shop` | Public | `{ name, email, password, shopName, location, pricing, turnstileToken? }` | 202 `{ status: "pending" }`. No session |
 | `POST /auth/login`    | Public   | `{ email, password }`              | 200 `{ user }`                          |
 | `POST /auth/logout`   | Public   |                                    | 204                                     |
 | `GET /auth/me`        | Any user |                                    | 200 `{ user }`                          |
 | `POST /auth/password` | Any user | `{ currentPassword, newPassword }` | 200 `{ user }`                          |
 
+`turnstileToken` comes from the Cloudflare Turnstile widget. It is required when the server has
+`TURNSTILE_SECRET_KEY` and ignored otherwise. A token works once and for 5 minutes.
+
+A shop request creates no shop and no account until the admin approves it. Until then, logging in with the
+right password returns `SHOP_PENDING`, and after a refusal `SHOP_DECLINED`. A declined applicant may send a
+new request; otherwise it is deleted after 30 days.
+
 `user` is `{ id, name, email, role, shopId?, mustChangePassword? }`.
+
+The account is read on every request. A blocked or deleted account, a session that was logged out, and
+sessions from before a password change or reset get 401. While `mustChangePassword` is true, only
+`/auth/me`, `/auth/password` and `/auth/logout` work; everything else returns `PASSWORD_CHANGE_REQUIRED`.
 
 ## Shops
 
@@ -60,11 +72,13 @@ avgMinutesPerOrder, estimatedWaitMinutes, pricing, supports }`.
 | `PATCH /orders/:id/cancel`    | Student owner     |                                             | `{ order }`                  |
 | `GET /orders/:id/receipt`     | Owner or its shop |                                             | `{ receipt }`                |
 | `GET /orders/:id/receipt.pdf` | Owner or its shop |                                             | A PDF download               |
-| `GET /orders/:id/file`        | Its shop          |                                             | `{ url, expiresAt }`, 5 min  |
+| `GET /orders/:id/file` | Owner or its shop | `?download=1` to save instead of open | The file itself. Active orders only |
 
 `POST /orders` is `multipart/form-data` with `file`, `shopId`, `copies` (1 to 50), `colorMode`
 (`bw`, `color`) and optional `sides` (`single`, `double`). The `Idempotency-Key` header must be a
 UUID. Repeating a key returns the first order. A price sent by the browser is ignored.
+
+`expired: true` marks an order that the cleanup closed because nobody touched it for `ORDER_EXPIRY_DAYS`.
 
 `collectionCode`, the content of the QR code, is included only for the student and only while the
 order is Ready.
@@ -88,11 +102,32 @@ The shop always comes from the session, never from the URL.
 | Endpoint                                     | Request                                           | Response                                  |
 | -------------------------------------------- | ------------------------------------------------- | ----------------------------------------- |
 | `GET /admin/shops`                           |                                                   | `{ shops }`, each with its `shopkeepers`  |
-| `POST /admin/shops`                          | `{ name, location, maxWaitingOrders?, pricing }`  | 201 `{ shop }`                            |
+| `POST /admin/shops` | `{ name, location, maxWaitingOrders?, pricing }` | 201 `{ shop }` |
+| `PATCH /admin/shops/:id` | Any of `name`, `location`, `maxWaitingOrders`, `pricing`, `closedByAdmin` | `{ shop }` |
+| `GET /admin/shop-requests` | | `{ requests }`, oldest first, at most 100 |
+| `POST /admin/shop-requests/:id/approve` | | 201 `{ shop }`. The shop starts closed |
+| `POST /admin/shop-requests/:id/decline` | | 204 |
 | `POST /admin/shopkeepers`                    | `{ name, email, shopId }`                         | 201 `{ shopkeeper, temporaryPassword }`   |
-| `POST /admin/shopkeepers/:id/reset-password` |                                                   | `{ shopkeeper, temporaryPassword }`       |
+| `POST /admin/shopkeepers/:id/reset-password` | | `{ shopkeeper, temporaryPassword }` |
+| `PATCH /admin/shopkeepers/:id/shop` | `{ shopId }` | `{ shopkeeper }`. They must log in again |
+| `GET /admin/users` | `?role=student&blocked=true&q=asha&page=1` | `{ users, page, hasMore }` |
+| `PATCH /admin/users/:id/status` | `{ status: "active" \| "suspended" \| "deactivated" }` | `{ user }` |
+| `GET /admin/orders` | `?from=…&to=…&shopId=…&status=ready&payment=paid&q=asha&page=1` | `{ orders, page, hasMore }` |
+| `GET /admin/orders/summary` | `?from=…&to=…&shopId=…` | `{ summary }` |
 
-`GET /admin/visits` returns `{ visits: { today, last7Days, last30Days, pages: [{ page, count }] } }`.
+`GET /admin/visits` returns `{ visits: { today, last7Days, last30Days, pages: [{ page, count }],
+events: { signup_click, signup_done } } }`. `pages` and `events` cover 30 days, and events are not part
+of the page totals.
+
+`from` and `to` filter by when the order was placed; `to` is exclusive. `summary` is `{ orders, collected,
+paidPaise, unrecordedPaise, shops }`; "unrecorded" was collected without a payment being ticked. Admin
+order lists never hold a file, a file name or a file ID, and `/orders/:id` refuses the admin.
+
+`closedByAdmin: true` also closes the shop. Until it is false again, a shopkeeper who opens it gets
+`SHOP_CLOSED_BY_ADMIN`.
+
+`suspended` means blocked and `deactivated` means removed from the shop; `active` undoes both. Blocking
+ends the account's sessions at once and keeps its orders. Admin accounts cannot be blocked this way.
 
 A temporary password is returned once and only its hash is stored.
 
@@ -100,7 +135,8 @@ A temporary password is returned once and only its hash is stored.
 
 `GET /health` returns `{ "ok": true }`.
 
-`POST /visits` with `{ page }` adds one to that page's count for today and returns 204. The app calls it
+`POST /visits` with `{ page }` adds one to that page's count for today and returns 204. With
+`{ event }` instead, it counts `signup_click` or `signup_done`. Anything else is a 422. The app calls it
 only after the visitor allows counting.
 
 Socket.io runs on the backend's address. The server picks the rooms from the session and the browser

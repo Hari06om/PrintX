@@ -7,16 +7,15 @@ export function applyTheme(theme) {
   root.dataset.theme = theme;
 }
 
-/** Uses the saved choice, or the device setting on the first visit. */
+/** Light, unless this person chose dark mode before. */
 export function initTheme() {
-  let saved = null;
+  let saved;
   try {
     saved = localStorage.getItem(KEY);
   } catch {
-    // Storage can be blocked; the device setting still works.
+    // Storage can be blocked; light mode still works.
   }
-  const device = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  applyTheme(saved ?? device);
+  applyTheme(saved === 'dark' ? 'dark' : 'light');
 }
 
 export function saveTheme(theme) {

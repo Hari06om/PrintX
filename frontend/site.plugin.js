@@ -1,6 +1,6 @@
 import { loadEnv } from 'vite';
 
-const PUBLIC_PAGES = ['/', '/register', '/login', '/privacy', '/terms'];
+const PUBLIC_PAGES = ['/', '/register', '/register/shop', '/login', '/privacy', '/terms'];
 const PRIVATE_PATHS = ['/api/', '/admin', '/orders', '/password', '/shop'];
 
 /**
@@ -40,16 +40,18 @@ export function siteFiles() {
   };
 }
 
-/** Loads the main font together with the styles instead of after them. */
-export const preloadFont = () => ({
-  name: 'printx-preload-font',
+const FIRST_FONTS = ['satoshi-400', 'satoshi-700', 'instrument-serif-latin-400-normal'];
+
+/** Loads the fonts of the first screen together with the styles instead of after them. */
+export const preloadFonts = () => ({
+  name: 'printx-preload-fonts',
   transformIndexHtml: {
     order: 'post',
     handler(_html, { bundle = {} }) {
-      const font = Object.keys(bundle).find((file) => file.includes('inter-latin-wght-normal'));
-      if (!font) return [];
       const attrs = { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: true };
-      return [{ tag: 'link', attrs: { ...attrs, href: `/${font}` }, injectTo: 'head' }];
+      return Object.keys(bundle)
+        .filter((file) => file.endsWith('.woff2') && FIRST_FONTS.some((f) => file.includes(f)))
+        .map((file) => ({ tag: 'link', attrs: { ...attrs, href: `/${file}` }, injectTo: 'head' }));
     },
   },
 });

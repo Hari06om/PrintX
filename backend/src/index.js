@@ -5,7 +5,9 @@ import { parseArgs } from 'node:util';
 import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { loadEnv } from './config/env.js';
-import { cleanup } from './scripts/cleanup.js';
+import { turnstileSecret } from './middleware/turnstile.js';
+import { cleanup, expiryDays } from './scripts/cleanup.js';
+import { scannerHost } from './services/scan.service.js';
 import { startSockets } from './socket.js';
 
 const SIX_HOURS = 6 * 60 * 60 * 1000;
@@ -21,9 +23,20 @@ function readFrontendDir() {
   return dir;
 }
 
+function warnAboutGaps() {
+  if (!turnstileSecret()) {
+    console.warn('TURNSTILE_SECRET_KEY is not set: sign-up runs without the bot check.');
+  }
+  if (!scannerHost()) console.warn('CLAMAV_HOST is not set: uploads are not scanned for viruses.');
+  if (!expiryDays()) {
+    console.warn('ORDER_EXPIRY_DAYS is not set: forgotten orders and their files are kept.');
+  }
+}
+
 export async function start() {
   const env = loadEnv();
   const frontendDir = readFrontendDir();
+  if (env.NODE_ENV === 'production') warnAboutGaps();
   await connectDb(env.MONGODB_URI);
   const server = createServer(createApp({ frontendDir }));
   const io = startSockets(server);
@@ -33,10 +46,10 @@ export async function start() {
   });
   console.log(`PrintX API is running on port ${env.PORT}`);
 
-  // The privacy policy promises that a failed file delete is tried again.
-  const retryDeletes = () => cleanup().catch((err) => console.error('Cleanup failed', err.message));
-  retryDeletes();
-  const timer = setInterval(retryDeletes, SIX_HOURS);
+  // Closes forgotten orders, and retries failed file deletes as the privacy policy promises.
+  const tidy = () => cleanup().catch((err) => console.error('Cleanup failed', err.message));
+  tidy();
+  const timer = setInterval(tidy, SIX_HOURS);
 
   // Render sends SIGTERM on each deploy: finish open requests, then leave.
   const stop = async () => {

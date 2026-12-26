@@ -1,17 +1,19 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-let CookieBanner;
+const show = async () => {
+  vi.resetModules(); // the answer is also kept in memory
+  const { CookieBanner } = await import('./CookieBanner.jsx');
+  return render(<CookieBanner />, { wrapper: MemoryRouter });
+};
 beforeEach(async () => {
   localStorage.clear();
-  vi.resetModules(); // the answer is also kept in memory
-  ({ CookieBanner } = await import('./CookieBanner.jsx'));
-  render(<CookieBanner />, { wrapper: MemoryRouter });
+  await show();
 });
 const click = (name) => userEvent.click(screen.getByRole('button', { name }));
-const saved = () => localStorage.getItem('printx-visit-counting');
+const saved = () => localStorage.getItem('printx-counting');
 
 it.each([
   ['Allow', 'yes'],
@@ -31,4 +33,16 @@ it('lets a visitor choose, with counting off until they turn it on', async () =>
   await userEvent.click(counting);
   await click('Save choices');
   expect(saved()).toBe('yes');
+});
+
+it('asks again after an earlier yes, which covered less, but keeps an earlier no', async () => {
+  cleanup();
+  localStorage.setItem('printx-visit-counting', 'yes');
+  const { unmount } = await show();
+  expect(screen.getByRole('button', { name: 'Allow' })).toBeTruthy();
+  unmount();
+
+  localStorage.setItem('printx-visit-counting', 'no');
+  await show();
+  expect(screen.queryByRole('region')).toBeNull();
 });

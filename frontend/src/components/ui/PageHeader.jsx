@@ -4,10 +4,10 @@ import { usePageMeta } from '../../hooks/usePageMeta.js';
 export function PageHeader({ title, subtitle, children }) {
   usePageMeta(title);
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div className="mb-8 flex flex-wrap items-start lg:mb-12 justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-title font-bold text-ink">{title}</h1>
-        {subtitle && <p className="text-muted">{subtitle}</p>}
+        <h1 className="text-4xl leading-tight font-bold text-ink lg:text-display">{title}</h1>
+        {subtitle && <p className="mt-2 text-muted">{subtitle}</p>}
       </div>
       {children}
     </div>

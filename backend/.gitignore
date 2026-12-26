@@ -4,3 +4,6 @@ node_modules
 !.env.example
 .local-uploads
 coverage
+.atlas-credentials.env.*
+.atlas-credentials.env
+.atlas-credentials.env.

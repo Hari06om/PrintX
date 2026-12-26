@@ -43,6 +43,7 @@ const orderSchema = new Schema(
     rejectionReason: { type: String, maxlength: 200 },
     collectionCode: { type: String, required: true, select: false },
     qrVerifiedAt: Date,
+    expired: { type: Boolean }, // closed by cleanup, not by a person
     endedAt: Date, // set with the final status; used by "Finished today" and search
     statusHistory: [{ _id: false, status: String, at: Date, by: id }],
   },
@@ -55,5 +56,6 @@ orderSchema.index({ shopId: 1, tokenNumber: 1 }, { unique: true }); // no duplic
 orderSchema.index({ studentId: 1, requestId: 1 }, { unique: true }); // no double order
 orderSchema.index({ collectionCode: 1 }, { unique: true }); // QR lookup
 orderSchema.index({ shopId: 1, endedAt: -1 }); // finished orders
+orderSchema.index({ createdAt: -1 }); // the admin's order list
 
 export const Order = model('Order', orderSchema);

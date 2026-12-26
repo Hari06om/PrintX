@@ -10,13 +10,13 @@ export function StartScreen({ error, onRetry }) {
   }, []);
   if (error) return <ErrorState error={error} onRetry={onRetry} />;
   return (
-    <div role="status" className="mx-auto max-w-5xl p-4 lg:p-8">
-      <Skeleton className="mb-8 h-11" />
-      <Skeleton className="mb-6 h-8 w-64" />
+    <div role="status" className="shell py-5">
+      <Skeleton className="mb-10 h-11" />
+      <Skeleton className="mb-10 h-14 max-w-lg" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Skeleton className="h-48" />
-        <Skeleton className="h-48" />
-        <Skeleton className="h-48" />
+        <Skeleton className="h-72" />
+        <Skeleton className="h-72" />
+        <Skeleton className="h-72" />
       </div>
       <p className="mt-8 text-center text-muted">
         {slow ? (
