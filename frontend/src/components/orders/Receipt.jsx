@@ -1,4 +1,4 @@
-import { colorLabel, formatDateTime, formatMoney } from '../../utils/format.js';
+import { colorLabel, formatDateTime, formatMoney, sidesLabel } from '../../utils/format.js';
 import { paymentLabel, statusMeta } from '../../utils/statusMeta.js';
 import { Card } from '../ui/Card.jsx';
 import { DetailList } from '../ui/DetailList.jsx';
@@ -18,7 +18,7 @@ export function Receipt({ receipt }) {
             ['Location', receipt.shop.location],
             ['Token', receipt.tokenNumber],
             ['Pages × copies', `${receipt.pageCount} × ${receipt.copies}`],
-            ['Colour / sides', `${colorLabel(options.colorMode)}, ${options.sides}`],
+            ['Colour / sides', `${colorLabel(options.colorMode)}, ${sidesLabel(options.sides)}`],
             ['Rate', `${formatMoney(receipt.unitPricePaise)} per page`],
             ['Total', formatMoney(receipt.totalPricePaise)],
           ]}

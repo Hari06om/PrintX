@@ -1041,6 +1041,7 @@ const QueuePage = lazy(() => import('./pages/shop/QueuePage.jsx'));
 | `race.test.js`                     | Last place, double clicks, cancel against print, clean-up after failures                |
 | `socket.test.js`                   | Socket login and who receives which event                                               |
 | `cors.test.js`                     | Only the frontend's address is allowed                                                  |
+| `hardening.test.js`                | Search input, reset against password change, live connections of expired sessions       |
 | `launch.test.js`                   | HTTPS, 404 pages, bot protection, visit counting                                        |
 | `unit.test.js`                     | Price, file checks, status rules, schemas, environment, receipt PDF                     |
 | `*.test.js(x)` (frontend)          | Order and sign-up forms, file picker, scanner, cookie banner, badges, rules, formatting |

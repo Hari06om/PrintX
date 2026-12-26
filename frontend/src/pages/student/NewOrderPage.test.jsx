@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -25,11 +25,13 @@ const shop = {
 };
 const photo = new File(['x'], 'photo.png', { type: 'image/png' }); // one page, no pdf-lib
 
+let queryClient;
 beforeEach(() => {
   vi.resetAllMocks();
+  queryClient = new QueryClient();
   api.mockResolvedValue({ shop });
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={['/shops/s1/order']}>
         <Routes>
           <Route path="/shops/:id/order" element={<NewOrderPage />} />
@@ -76,4 +78,35 @@ it('disables the button while sending, shows the error, and retries with the sam
   const [first, second] = uploadOrder.mock.calls.map(([input]) => input);
   expect(second.requestId).toBe(first.requestId);
   expect(second).toMatchObject({ copies: 2, colorMode: 'bw', sides: 'single', shopId: 's1' });
+});
+
+it('uses a new key once the order was changed, so the old order never comes back', async () => {
+  const user = userEvent.setup();
+  // The reply got lost: the server may have saved the first order.
+  uploadOrder.mockRejectedValue(new ApiError(0, { code: 'UPLOAD_STOPPED', message: 'Stopped.' }));
+  await user.upload(await screen.findByLabelText(/choose a pdf/i), photo);
+  await user.click(screen.getByRole('button', { name: 'Place order' }));
+  await user.click(await screen.findByRole('button', { name: 'One copy more' }));
+  await user.click(await screen.findByRole('button', { name: 'Try again' }));
+  await waitFor(() => expect(uploadOrder).toHaveBeenCalledTimes(2));
+  const [first, second] = uploadOrder.mock.calls.map(([input]) => input);
+  expect(second.copies).toBe(2);
+  expect(second.requestId).not.toBe(first.requestId);
+});
+
+it('keeps the sides choice reachable when the shop stops printing double-sided', async () => {
+  const user = userEvent.setup();
+  await screen.findByRole('button', { name: 'Place order' });
+  const offer = (duplex) =>
+    act(() =>
+      queryClient.setQueryData(['shops', 's1'], { ...shop, supports: { color: true, duplex } }),
+    );
+  offer(true);
+  await user.click(await screen.findByLabelText('Double-sided'));
+  offer(false);
+  await user.click(await screen.findByLabelText('Single-sided'));
+  await user.upload(screen.getByLabelText(/choose a pdf/i), photo);
+  await user.click(screen.getByRole('button', { name: 'Place order' }));
+  await waitFor(() => expect(uploadOrder).toHaveBeenCalled());
+  expect(uploadOrder.mock.calls[0][0].sides).toBe('single');
 });

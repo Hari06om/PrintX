@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { OrderPanel } from '../../components/shop/OrderPanel.jsx';
 import { QueueTable } from '../../components/shop/QueueTable.jsx';
@@ -8,6 +8,7 @@ import { Button } from '../../components/ui/Button.jsx';
 import { Input } from '../../components/ui/Field.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { EmptyState, ErrorState, LoadMore, SkeletonList } from '../../components/ui/States.jsx';
+import { useDebounced } from '../../hooks/useDebounced.js';
 import { useOwnShop, useShopOrders } from '../../hooks/useShopQueue.js';
 import { dayStart, today } from '../../utils/format.js';
 import { ENDED } from '../../utils/statusMeta.js';
@@ -29,7 +30,7 @@ export default function QueuePage() {
   const tab = TABS.find((t) => t.id === params.get('tab')) ?? TABS[0];
   const selectedId = params.get('order');
   const [search, setSearch] = useState(startSearch);
-  const q = useDeferredValue(search.q.trim());
+  const q = useDebounced(search.q.trim());
 
   const setParam = useCallback(
     (key, value) =>

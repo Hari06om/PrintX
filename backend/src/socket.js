@@ -21,9 +21,11 @@ export function startSockets(httpServer) {
   });
   io.on('connection', (socket) => {
     // The server picks rooms from the session, never the client.
-    const { id, role, shopId, sessionId } = socket.data.user;
+    const { id, role, shopId, sessionId, expiresAt } = socket.data.user;
     socket.join(['shops', `user:${id}`, `session:${sessionId}`]);
     if (role === 'shopkeeper') socket.join(`shop:${shopId}`);
+    const timer = setTimeout(() => socket.disconnect(true), expiresAt - Date.now());
+    socket.on('disconnect', () => clearTimeout(timer));
   });
   return io;
 }

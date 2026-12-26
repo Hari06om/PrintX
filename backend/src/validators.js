@@ -17,6 +17,12 @@ const newPassword = z
 
 const paise = z.number().int().min(1, 'The rate must be above zero.').max(100_000);
 const waitingLimit = z.number().int().min(1).max(200);
+// MongoDB refuses a search that contains a null byte.
+const searchText = z
+  .string()
+  .trim()
+  .max(60)
+  .refine((q) => !q.includes('\0'), 'Invalid search');
 const page = z.coerce.number().int().min(1).max(10_000).default(1);
 
 // No role field: public registration always creates a student.
@@ -115,7 +121,7 @@ export const shopOrdersQuery = z.object({
   page,
   status: statusList.optional(),
   token: z.coerce.number().int().min(1).optional(),
-  q: z.string().trim().max(60).optional(),
+  q: searchText.optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
 });
@@ -128,13 +134,13 @@ export const adminOrdersQuery = orderSummaryQuery.extend({
   page,
   status: statusList.optional(),
   payment: z.enum(['paid', 'unpaid']).optional(),
-  q: z.string().trim().max(60).optional(),
+  q: searchText.optional(),
 });
 export const usersQuery = z.object({
   page,
   role: z.enum(ROLES).optional(),
   blocked: z.literal('true').optional(),
-  q: z.string().trim().max(60).optional(),
+  q: searchText.optional(),
 });
 export const DEFAULT_QUEUE_STATUSES = WAITING;
 

@@ -1,5 +1,27 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createRequire } from 'node:module';
 import { PDFDocument } from 'pdf-lib';
 import { AppError } from '../utils/AppError.js';
+
+/**
+ * A PDF of a few KB can unpack into gigabytes and take the server down. pdf-lib has no limit, so
+ * its decoder gets one here: what all compressed parts of one upload may need together.
+ */
+const MAX_UNPACKED_BYTES = 64 * 1024 * 1024;
+const upload = new AsyncLocalStorage();
+const { default: DecodeStream } = createRequire(import.meta.url)(
+  'pdf-lib/cjs/core/streams/DecodeStream.js',
+);
+const { ensureBuffer } = DecodeStream.prototype;
+DecodeStream.prototype.ensureBuffer = function limited(requested) {
+  const unpacked = upload.getStore();
+  const size = this.buffer.byteLength;
+  if (unpacked && requested > size) {
+    unpacked.bytes += Math.max(requested, size * 2) - size; // a full buffer at least doubles
+    if (unpacked.bytes > MAX_UNPACKED_BYTES) throw new Error('unpacks into too much data');
+  }
+  return ensureBuffer.call(this, requested);
+};
 
 export async function inspectPdf(buffer) {
   const head = buffer.subarray(0, 1024).toString('latin1');
@@ -7,10 +29,9 @@ export async function inspectPdf(buffer) {
     throw new AppError(422, 'NOT_A_PDF', 'This file is not a PDF.');
   }
   try {
-    const pdf = await PDFDocument.load(buffer, {
-      updateMetadata: false,
-      throwOnInvalidObject: true,
-    });
+    const pdf = await upload.run({ bytes: 0 }, () =>
+      PDFDocument.load(buffer, { updateMetadata: false, throwOnInvalidObject: true }),
+    );
     const pageCount = pdf.getPageCount();
     if (pageCount < 1) throw new Error('empty');
     return { pageCount };

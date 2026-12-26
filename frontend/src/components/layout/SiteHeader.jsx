@@ -9,7 +9,7 @@ export function SiteHeader({ home, left, right }) {
         <Logo />
       </Link>
       <div className="lg:order-1">{left}</div>
-      <div className="ml-auto flex items-center gap-2 sm:gap-5 lg:order-3">{right}</div>
+      <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-5 lg:order-3">{right}</div>
     </header>
   );
 }

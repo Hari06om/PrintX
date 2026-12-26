@@ -1,9 +1,10 @@
-import { useDeferredValue, useState } from 'react';
+import { useState } from 'react';
 import { StatusBadge } from '../../components/ui/Badge.jsx';
 import { Card } from '../../components/ui/Card.jsx';
 import { Input, Select } from '../../components/ui/Field.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { EmptyState, ErrorState, LoadMore, SkeletonList } from '../../components/ui/States.jsx';
+import { useDebounced } from '../../hooks/useDebounced.js';
 import { useAdminOrders, useAdminShops, useOrderSummary } from '../../hooks/useAdmin.js';
 import {
   colorLabel,
@@ -25,12 +26,19 @@ const PAYMENTS = [
   ['paid', 'Paid'],
   ['unpaid', 'Not recorded'],
 ];
-const START = { q: '', from: daysAgo(29), to: today(), shopId: '', status: '', payment: '' };
+const start = () => ({
+  q: '',
+  from: daysAgo(29),
+  to: today(),
+  shopId: '',
+  status: '',
+  payment: '',
+});
 
 /** Orders and money only. Files and their names never reach the admin. */
 export default function AdminOrdersPage() {
-  const [filters, setFilters] = useState(START);
-  const q = useDeferredValue(filters.q.trim());
+  const [filters, setFilters] = useState(start);
+  const q = useDebounced(filters.q.trim());
   const set = (key) => (e) => setFilters((f) => ({ ...f, [key]: e.target.value }));
   const { from, to, shopId, status, payment } = filters;
   const period = { from: from && dayStart(from), to: to && dayStart(to, 1), shopId };

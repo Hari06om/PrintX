@@ -129,3 +129,22 @@ it('shows orders, payments and totals, with filters and no way to a file', async
     expect(api.mock.calls.some(([path]) => /orders\?.*payment=paid/.test(path))).toBe(true),
   );
 });
+
+it('opens the order list on the current day, however long the tab was open', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2030, 0, 15, 12) });
+  try {
+    show(<AdminOrdersPage />);
+    expect((await screen.findByLabelText('To')).value).toBe('2030-01-15');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('searches once after typing stops, not for every letter', async () => {
+  show(<PeoplePage />);
+  await screen.findByText('Asha');
+  api.mockClear();
+  await userEvent.type(screen.getByLabelText('Name or email'), 'ravi');
+  await waitFor(() => expect(api).toHaveBeenCalled());
+  expect(api.mock.calls.map(([path]) => path)).toEqual([expect.stringContaining('q=ravi')]);
+});

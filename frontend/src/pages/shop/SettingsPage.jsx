@@ -69,7 +69,12 @@ function SettingsForm({ shop }) {
     handleSubmit,
     reset,
     formState: { errors, isDirty },
-  } = useForm({ defaultValues: toForm(shop) });
+  } = useForm({
+    defaultValues: toForm(shop),
+    // The admin can change the shop too. Fields that were not touched here follow along.
+    values: toForm(shop),
+    resetOptions: { keepDirtyValues: true, keepDirty: true },
+  });
   const limit = Number(useWatch({ control, name: 'maxWaitingOrders' }));
 
   const save = (v) =>

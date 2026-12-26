@@ -39,7 +39,7 @@ function readToken(token) {
 
 /** The account behind a session as it is now. Refuses ended sessions and blocked accounts. */
 export async function verifySession(token) {
-  const { sub, v = 0 } = readToken(token);
+  const { sub, v = 0, exp } = readToken(token);
   const sessionId = hashOf(token);
   const [user, revoked] = await Promise.all([
     User.findById(sub).select('role status shopId tokenVersion mustChangePassword').lean(),
@@ -57,6 +57,7 @@ export async function verifySession(token) {
     shopId: user.shopId?.toString(),
     mustChangePassword: Boolean(user.mustChangePassword),
     sessionId,
+    expiresAt: exp * 1000,
   };
 }
 

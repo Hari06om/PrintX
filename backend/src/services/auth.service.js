@@ -83,11 +83,18 @@ export async function changePassword({ userId, currentPassword, newPassword }) {
       { field: 'newPassword', message: 'Choose a password you are not using now.' },
     ]);
   }
-  user.passwordHash = await hashPassword(newPassword);
-  user.mustChangePassword = false;
-  user.tokenVersion += 1; // logs out every other device
-  await user.save();
-  disconnectUser(user.id);
-  audit('password.changed', { userId: user.id });
-  return user;
+  const updated = await User.findOneAndUpdate(
+    // Only while the password that was checked still counts: the admin may have just reset it.
+    { _id: userId, passwordHash: user.passwordHash },
+    {
+      passwordHash: await hashPassword(newPassword),
+      mustChangePassword: false,
+      $inc: { tokenVersion: 1 }, // logs out every other device
+    },
+    { returnDocument: 'after' },
+  );
+  if (!updated) throw new AppError(401, 'UNAUTHENTICATED', 'Please log in.');
+  disconnectUser(updated.id);
+  audit('password.changed', { userId: updated.id });
+  return updated;
 }

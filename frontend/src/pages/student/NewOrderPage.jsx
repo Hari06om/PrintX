@@ -30,7 +30,7 @@ const validCopies = (v) => /^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 50;
 
 function OrderForm({ shop }) {
   const navigate = useNavigate();
-  const [requestId] = useState(() => crypto.randomUUID()); // one per form, so a retry is safe
+  const [lastTry, setLastTry] = useState(null); // { values, requestId }
   const [progress, setProgress] = useState(null);
   const placeOrder = usePlaceOrder();
   const {
@@ -58,6 +58,11 @@ function OrderForm({ shop }) {
     pageCount && validCopies(copies) ? pageCount * Number(copies) * unitPaise : null;
 
   const submit = (values) => {
+    // The same order keeps its key, so a retry is safe. A changed one is a new order: with the old
+    // key the server would answer with the order it may have saved before.
+    const same = lastTry && Object.keys(values).every((k) => values[k] === lastTry.values[k]);
+    const requestId = same ? lastTry.requestId : crypto.randomUUID();
+    setLastTry({ values, requestId });
     setProgress(0);
     placeOrder.mutate(
       {
@@ -126,14 +131,18 @@ function OrderForm({ shop }) {
               },
             ]}
           />
-          {shop.supports.duplex && (
+          {(shop.supports.duplex || sides === 'double') && (
             <Segmented
               label="Sides"
               value={sides}
               onChange={(v) => setValue('sides', v)}
               options={[
                 { value: 'single', label: 'Single-sided' },
-                { value: 'double', label: 'Double-sided' },
+                {
+                  value: 'double',
+                  label: shop.supports.duplex ? 'Double-sided' : 'Double-sided not available',
+                  disabled: !shop.supports.duplex,
+                },
               ]}
             />
           )}

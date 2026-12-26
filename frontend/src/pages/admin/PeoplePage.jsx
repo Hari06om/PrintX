@@ -1,11 +1,12 @@
 import { Ban } from 'lucide-react';
-import { useDeferredValue, useState } from 'react';
+import { useState } from 'react';
 import { AccountStatusModal } from '../../components/admin/ManageModals.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Input, Select } from '../../components/ui/Field.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { EmptyState, ErrorState, LoadMore, SkeletonList } from '../../components/ui/States.jsx';
+import { useDebounced } from '../../hooks/useDebounced.js';
 import { useUsers } from '../../hooks/useAdmin.js';
 import { formatDateTime } from '../../utils/format.js';
 
@@ -23,7 +24,7 @@ export default function PeoplePage() {
   const [search, setSearch] = useState('');
   const [show, setShow] = useState('');
   const [modal, setModal] = useState(null); // { user, status }
-  const q = useDeferredValue(search.trim());
+  const q = useDebounced(search.trim());
   const users = useUsers({ q, ...(show === 'blocked' ? { blocked: 'true' } : { role: show }) });
   return (
     <>

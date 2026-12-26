@@ -17,16 +17,16 @@ export function AccountMenu() {
   useDismiss(open, close, ref);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative min-w-0">
       <button
         type="button"
         aria-expanded={open}
         aria-label={`Account menu for ${user.name}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-11 items-center gap-3 rounded-control bg-brand py-1 pr-1.5 pl-5 text-sm font-medium text-on-brand hover:bg-brand-strong"
+        className="flex min-h-11 max-w-full items-center gap-3 rounded-control bg-brand py-1 pr-1.5 pl-5 text-sm font-medium text-on-brand hover:bg-brand-strong"
       >
-        <span className="max-w-28 truncate">{user.name.split(' ')[0]}</span>
-        <span className="grid size-8 place-items-center rounded-full bg-on-brand/25">
+        <span className="max-w-28 min-w-0 truncate">{user.name.split(' ')[0]}</span>
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-on-brand/25">
           <ChevronDown className="size-4" aria-hidden="true" />
         </span>
       </button>
