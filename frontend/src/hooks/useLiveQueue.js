@@ -27,7 +27,7 @@ export function useLiveQueue(user) {
     socket.on('connect', () => {
       // first connect AND reconnect, which covers missed events
       setConnected(true);
-      refresh('shops', 'orders', 'shop', 'shop-queue');
+      refresh('shops', 'orders', 'shop', 'shop-queue', 'payments');
     });
     socket.on('disconnect', (reason) => {
       setConnected(false);
@@ -38,7 +38,7 @@ export function useLiveQueue(user) {
     });
     socket.on('shop:changed', () => refresh('shops', 'orders', 'shop'));
     socket.on('order:changed', ({ status, tokenNumber }) => {
-      refresh('orders', 'shop-queue');
+      refresh('orders', 'shop-queue', 'payments');
       if (role === 'student' && status === 'ready') {
         notifySuccess(`Token ${tokenNumber} is ready to collect.`);
       }

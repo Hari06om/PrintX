@@ -43,11 +43,18 @@ export const visitLimiter = rateLimit({
   keyGenerator: (req) => ipKeyGenerator(req.ip),
 });
 
-// These two run after requireAuth.
+// These run after requireAuth.
 export const passwordLimiter = rateLimit({
   ...common,
   windowMs: 15 * 60 * 1000,
   limit: 10,
+  keyGenerator: (req) => req.user.id,
+});
+
+export const paymentLimiter = rateLimit({
+  ...common,
+  windowMs: 10 * 60 * 1000,
+  limit: 40,
   keyGenerator: (req) => req.user.id,
 });
 

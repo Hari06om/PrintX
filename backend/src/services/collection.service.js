@@ -45,5 +45,7 @@ export async function verifyCode({ code, shopId }) {
     copies: order.copies,
     options: order.options,
     totalPricePaise: order.totalPricePaise,
+    paymentStatus: order.paymentStatus,
+    paymentMethod: order.paymentMethod,
   };
 }

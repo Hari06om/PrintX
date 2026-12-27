@@ -13,6 +13,7 @@ export const toReceipt = (order) => ({
   totalPricePaise: order.totalPricePaise,
   status: order.status,
   paymentStatus: order.paymentStatus,
+  paymentMethod: order.paymentMethod,
   paidAt: order.paidAt,
 });
 
@@ -37,8 +38,11 @@ const date = (d) =>
     .format(d)
     .replace(/[\u202f\u00a0]/g, ' ');
 
-export function paymentText({ status, paymentStatus, paidAt }) {
-  if (paymentStatus === 'paid') return `Paid at counter, ${date(paidAt)}`;
+export function paymentText({ status, paymentStatus, paymentMethod, paidAt }) {
+  if (paymentStatus === 'refunded') return 'Paid online, refunded';
+  if (paymentStatus === 'paid') {
+    return `Paid ${paymentMethod === 'online' ? 'online' : 'at counter'}, ${date(paidAt)}`;
+  }
   if (status === 'cancelled' || status === 'rejected') return 'No payment due';
   return status === 'not_collected' ? 'Not paid' : 'Pay at counter';
 }
@@ -98,5 +102,6 @@ export async function buildReceiptPdf(receipt) {
   line();
   row('Status', STATUS[receipt.status]);
   row('Payment', paymentText(receipt));
+  if (receipt.transactionId) row('Transaction ID', receipt.transactionId);
   return Buffer.from(await pdf.save());
 }

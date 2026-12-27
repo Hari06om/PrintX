@@ -5,6 +5,7 @@ import { createApp } from '../src/app.js';
 import adminRoutes from '../src/routes/admin.js';
 import authRoutes from '../src/routes/auth.js';
 import orderRoutes from '../src/routes/orders.js';
+import paymentRoutes from '../src/routes/payments.js';
 import shopRoutes from '../src/routes/shopAdmin.js';
 import shopsRoutes from '../src/routes/shops.js';
 import { loginAs, makePdf, makeShop, makeUser, postOrder, startDb, stopDb } from './helpers.js';
@@ -46,6 +47,11 @@ const RULES = {
   'GET /orders/my': student,
   'GET /orders/:id': owners,
   'PATCH /orders/:id/cancel': student,
+  'POST /orders/:id/payment': student,
+  'POST /orders/:id/payment/verify': student,
+  'POST /orders/:id/payment/check': student,
+  'GET /payments/my': student,
+  'GET /payments/my/summary': student,
   'GET /orders/:id/receipt': owners,
   'GET /orders/:id/receipt.pdf': owners,
   'GET /orders/:id/file': owners,
@@ -54,6 +60,8 @@ const RULES = {
   'GET /shop/orders': shopkeeper,
   'POST /shop/orders/verify-qr': shopkeeper,
   'PATCH /shop/orders/:id/status': shopkeeper,
+  'GET /shop/payments': shopkeeper,
+  'GET /shop/payments/summary': shopkeeper,
   'GET /admin/shops': admin,
   'POST /admin/shops': admin,
   'PATCH /admin/shops/:id': admin,
@@ -67,6 +75,8 @@ const RULES = {
   'POST /admin/shop-requests/:id/decline': admin,
   'GET /admin/orders': admin,
   'GET /admin/orders/summary': admin,
+  'GET /admin/payments': admin,
+  'GET /admin/payments/summary': admin,
   'GET /admin/visits': admin,
 };
 /** Everyone's own account, tested in session.test.js. */
@@ -107,6 +117,7 @@ it('has a rule for every route', () => {
   const mounts = {
     '/auth': authRoutes,
     '/orders': orderRoutes,
+    '/payments': paymentRoutes,
     '/shop': shopRoutes,
     '/shops': shopsRoutes,
     '/admin': adminRoutes,

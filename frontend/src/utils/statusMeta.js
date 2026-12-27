@@ -48,8 +48,14 @@ export const statusMeta = {
 
 export const ENDED = ['collected', 'not_collected', 'cancelled', 'rejected'];
 
-export function paymentLabel({ status, paymentStatus, paidAt }, formatDateTime) {
-  if (paymentStatus === 'paid') return `Paid at counter, ${formatDateTime(paidAt)}`;
+export const paidWhere = ({ paymentMethod }) =>
+  paymentMethod === 'online' ? 'Paid online' : 'Paid at counter';
+
+export function paymentLabel(order, formatDateTime) {
+  const { status, paymentStatus, paidAt } = order;
+  if (paymentStatus === 'refunded') return 'Paid online, refunded';
+  if (paymentStatus === 'paid') return `${paidWhere(order)}, ${formatDateTime(paidAt)}`;
   if (status === 'cancelled' || status === 'rejected') return 'No payment due';
+  if (order.canPayOnline) return 'Not paid yet';
   return status === 'not_collected' ? 'Not paid' : 'Pay at counter';
 }

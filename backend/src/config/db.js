@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Order } from '../models/Order.js';
 import { PageVisit } from '../models/PageVisit.js';
+import { Payment } from '../models/Payment.js';
 import { RevokedSession } from '../models/RevokedSession.js';
 import { Shop } from '../models/Shop.js';
 import { ShopRequest } from '../models/ShopRequest.js';
@@ -14,6 +15,7 @@ export async function connectDb(uri) {
     Shop.init(),
     Order.init(),
     PageVisit.init(),
+    Payment.init(),
     ShopRequest.init(),
     RevokedSession.init(),
   ]);

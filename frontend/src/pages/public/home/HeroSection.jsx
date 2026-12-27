@@ -4,7 +4,7 @@ import { SignUpLink } from '../../../components/site/SignUpLink.jsx';
 const POINTS = [
   ['Exact price first', 'PrintX counts your pages and shows the price before you order.'],
   ['Live place in the queue', 'Your token and your place update by themselves on your phone.'],
-  ['Collect with a QR code', 'Show the code at the counter and pay there. Nothing to pay online.'],
+  ['Collect with a QR code', 'Show the code at the counter and take your prints.'],
 ];
 
 export function HeroSection() {

@@ -125,7 +125,7 @@ export async function paginate(query, page) {
 
 const LIST_FIELDS =
   'tokenNumber status file.originalName file.mimeType pageCount copies options ' +
-  'totalPricePaise paymentStatus shopSnapshot rejectionReason createdAt endedAt';
+  'totalPricePaise paymentStatus paymentMethod paidAt shopSnapshot rejectionReason createdAt endedAt';
 
 const toListItem = (o) => ({
   id: String(o._id),
@@ -136,6 +136,9 @@ const toListItem = (o) => ({
   copies: o.copies,
   options: o.options,
   totalPricePaise: o.totalPricePaise,
+  paymentStatus: o.paymentStatus,
+  paymentMethod: o.paymentMethod,
+  paidAt: o.paidAt,
   createdAt: o.createdAt,
   endedAt: o.endedAt,
 });

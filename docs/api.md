@@ -72,6 +72,9 @@ avgMinutesPerOrder, estimatedWaitMinutes, pricing, supports }`.
 | `PATCH /orders/:id/cancel`    | Student owner     |                                             | `{ order }`                  |
 | `GET /orders/:id/receipt`     | Owner or its shop |                                             | `{ receipt }`                |
 | `GET /orders/:id/receipt.pdf` | Owner or its shop |                                             | A PDF download               |
+| `POST /orders/:id/payment` | Student owner | | 201 `{ checkout }` |
+| `POST /orders/:id/payment/verify` | Student owner | `{ razorpayPaymentId, signature }` | `{ paymentStatus, order }` |
+| `POST /orders/:id/payment/check` | Student owner | | `{ paymentStatus, order }` |
 | `GET /orders/:id/file` | Owner or its shop | `?download=1` to save instead of open | The file itself. Active orders only |
 
 `POST /orders` is `multipart/form-data` with `file`, `shopId`, `copies` (1 to 50), `colorMode`
@@ -83,6 +86,27 @@ UUID. Repeating a key returns the first order. A price sent by the browser is ig
 `collectionCode`, the content of the QR code, is included only for the student and only while the
 order is Ready.
 
+### Online payment
+
+`checkout` is `{ keyId, razorpayOrderId, amountPaise, currency }`, what Razorpay's window needs. The
+amount is always the saved price. `verify` takes Razorpay's answer after a payment. `check` asks Razorpay
+what happened, for a closed window or a lost answer. `paymentStatus` is `pending`, `successful`,
+`failed` or `refunded`. An order has `paymentStatus` (`unpaid`, `paid`, `refunded`), `paymentMethod`
+(`counter`, `online`) and, for the student, `canPayOnline`.
+
+`onlinePaymentOff: true` means the order could be paid online if the server had Razorpay keys.
+`paymentAttempt` is `pending` or `failed` for an unpaid order with an unfinished payment. `/orders/my`
+returns these fields too, and a receipt has the `transactionId` of an online payment.
+
+`GET /payments/my?page=1&status=failed` returns the student's own `{ payments, page, hasMore }`, and
+`GET /payments/my/summary` the totals, in the shapes described below.
+
+Errors: `ALREADY_PAID` and `PAYMENT_NOT_POSSIBLE` (409), `PAYMENT_NOT_VERIFIED` (422),
+`PAYMENT_UNAVAILABLE` (502, Razorpay did not answer).
+
+`POST /payments/webhook` is for Razorpay only. A wrong `X-Razorpay-Signature` gets 400 `BAD_SIGNATURE`.
+Repeated and unknown messages get 200 and change nothing.
+
 ## Shop dashboard
 
 The shop always comes from the session, never from the URL.
@@ -93,9 +117,17 @@ The shop always comes from the session, never from the URL.
 | `PATCH /shop`                   | Any of `isOpen`, `maxWaitingOrders`, `avgMinutesPerOrder`, `pricing`, `supports`                                                 | `{ shop }`                          |
 | `GET /shop/orders`              | `?status=pending,printing&token=248&q=asha&from=…&to=…&page=1`                                                                    | `{ orders, counts, page, hasMore }` |
 | `PATCH /shop/orders/:id/status` | `{ status: "printing" \| "ready" \| "not_collected" }`, `{ status: "rejected", reason }`, `{ status: "collected", paymentReceived }` | `{ order }`                         |
+| `GET /shop/payments` | `?from=…&to=…&status=successful&q=asha&page=1` | `{ payments, page, hasMore }` |
+| `GET /shop/payments/summary` | `?from=…&to=…` | `{ summary }` |
 | `POST /shop/orders/verify-qr`   | `{ code }`. Finds the order and never collects it                                                                                | `{ order }`                         |
 
-`from` and `to` filter by when the order ended; `to` is exclusive.
+For orders, `from` and `to` filter by when the order ended; for payments, by the date of the
+transaction. `to` is exclusive.
+
+A payment is `{ id, orderId, tokenNumber, studentName, shop, amountPaise, currency, status,
+method, testMode, transactionId, razorpayOrderId, transactionDate, verifiedAt, failure, refund }`. It never
+holds an email or the signature. The admin also gets `studentId` and `shopkeepers`. Its `summary` is `{ receivedPaise, refundedPaise, successful, pending,
+failed, refunded }`, where the last four are counts.
 
 ## Admin
 
@@ -114,6 +146,8 @@ The shop always comes from the session, never from the URL.
 | `PATCH /admin/users/:id/status` | `{ status: "active" \| "suspended" \| "deactivated" }` | `{ user }` |
 | `GET /admin/orders` | `?from=…&to=…&shopId=…&status=ready&payment=paid&q=asha&page=1` | `{ orders, page, hasMore }` |
 | `GET /admin/orders/summary` | `?from=…&to=…&shopId=…` | `{ summary }` |
+| `GET /admin/payments` | As for the shop, and `shopId=…&shopkeeperId=…&studentId=…` | `{ payments, page, hasMore }` |
+| `GET /admin/payments/summary` | `?from=…&to=…&shopId=…&shopkeeperId=…&studentId=…` | `{ summary }` |
 
 `GET /admin/visits` returns `{ visits: { today, last7Days, last30Days, pages: [{ page, count }],
 events: { signup_click, signup_done } } }`. `pages` and `events` cover 30 days, and events are not part

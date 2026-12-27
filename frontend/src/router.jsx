@@ -22,12 +22,15 @@ const NewOrderPage = page(() => import('./pages/student/NewOrderPage.jsx'), 'New
 const MyOrdersPage = page(() => import('./pages/student/MyOrdersPage.jsx'), 'MyOrdersPage');
 const OrderPage = page(() => import('./pages/student/OrderPage.jsx'), 'OrderPage');
 const ReceiptPage = page(() => import('./pages/student/ReceiptPage.jsx'), 'ReceiptPage');
+const MyPaymentsPage = page(() => import('./pages/student/PaymentsPage.jsx'), 'PaymentsPage');
 const QueuePage = lazy(() => import('./pages/shop/QueuePage.jsx'));
 const CollectPage = lazy(() => import('./pages/shop/CollectPage.jsx'));
 const SettingsPage = lazy(() => import('./pages/shop/SettingsPage.jsx'));
+const PaymentsPage = lazy(() => import('./pages/shop/PaymentsPage.jsx'));
 const AdminPage = lazy(() => import('./pages/admin/AdminPage.jsx'));
 const PeoplePage = lazy(() => import('./pages/admin/PeoplePage.jsx'));
 const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage.jsx'));
+const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage.jsx'));
 
 const only = (roles, children) => ({ element: <ProtectedRoute roles={roles} />, children });
 
@@ -66,6 +69,7 @@ export const router = createBrowserRouter([
                   { path: '/shops', element: <ShopsPage /> },
                   { path: '/shops/:id/order', element: <NewOrderPage /> },
                   { path: '/orders', element: <MyOrdersPage /> },
+                  { path: '/payments', element: <MyPaymentsPage /> },
                   { path: '/orders/:id', element: <OrderPage /> },
                 ],
               ),
@@ -79,6 +83,7 @@ export const router = createBrowserRouter([
                   { path: '/shop', element: <Navigate to="/shop/queue" replace /> },
                   { path: '/shop/queue', element: <QueuePage /> },
                   { path: '/shop/collect', element: <CollectPage /> },
+                  { path: '/shop/payments', element: <PaymentsPage /> },
                   { path: '/shop/settings', element: <SettingsPage /> },
                 ],
               ),
@@ -88,6 +93,7 @@ export const router = createBrowserRouter([
                   { path: '/admin', element: <AdminPage /> },
                   { path: '/admin/people', element: <PeoplePage /> },
                   { path: '/admin/orders', element: <AdminOrdersPage /> },
+                  { path: '/admin/payments', element: <AdminPaymentsPage /> },
                 ],
               ),
             ],

@@ -8,7 +8,7 @@ import { paginate } from './order.service.js';
 // The admin sees orders and money, never documents. A file name can say as much as the file, so
 // nothing under `file` is even read here.
 const FIELDS =
-  'tokenNumber status pageCount copies options totalPricePaise paymentStatus paidAt ' +
+  'tokenNumber status pageCount copies options totalPricePaise paymentStatus paymentMethod paidAt ' +
   'shopSnapshot expired createdAt endedAt studentId';
 
 /** The list and the totals use the same period and shop, so they always agree. */

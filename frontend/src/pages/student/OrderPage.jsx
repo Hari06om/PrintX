@@ -3,6 +3,8 @@ import { Link, useLocation, useParams } from 'react-router';
 import { CollectionQr } from '../../components/orders/CollectionQr.jsx';
 import { FileButtons } from '../../components/orders/FileButtons.jsx';
 import { StatusTimeline } from '../../components/orders/StatusTimeline.jsx';
+import { OrderPaymentBadge } from '../../components/payments/PaymentBadge.jsx';
+import { PayOnline } from '../../components/payments/PayOnline.jsx';
 import { StatusBadge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Card } from '../../components/ui/Card.jsx';
@@ -50,9 +52,13 @@ function OrderDetails({ order }) {
           <p className="text-muted">Your token</p>
           <p className="font-serif text-token text-ink tabular-nums">{order.tokenNumber}</p>
         </div>
-        <StatusBadge status={order.status} forStudent />
+        <div className="flex flex-col items-end gap-2">
+          <StatusBadge status={order.status} forStudent />
+          <OrderPaymentBadge order={order} />
+        </div>
       </div>
 
+      <PayOnline order={order} />
       {priceChanged && (
         <p role="status" className="rounded-card bg-wait-soft p-5 text-wait">
           The final price is {formatMoney(order.totalPricePaise)}, not the estimated{' '}
@@ -143,7 +149,7 @@ function CancelOrder({ order }) {
           }
         >
           You lose your place in the queue, and the {plural(order.pageCount, 'page')} you uploaded
-          will be deleted.
+          will be deleted.{order.paymentStatus === 'paid' && ' Your online payment is refunded.'}
         </ConfirmModal>
       )}
     </>

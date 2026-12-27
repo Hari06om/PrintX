@@ -6,8 +6,8 @@ export function TermsPage() {
     <LegalPage
       title="Terms and conditions"
       description="The rules for ordering printouts with PrintX: accounts, files, prices, cancelling and collecting."
-      updated="25 December 2026"
-      intro="PrintX passes your print order to a campus shop. The shop prints it and takes the payment. By creating an account you agree to these terms."
+      updated="26 December 2026"
+      intro="PrintX passes your print order to a campus shop. The shop prints it. You pay at its counter, or online where that is offered. By creating an account you agree to these terms."
     >
       <LegalSection title="Your account">
         <BulletList
@@ -31,8 +31,9 @@ export function TermsPage() {
         <BulletList
           items={[
             'The price is pages × copies × the shop’s rate. It is fixed when you place the order, even if the rate changes later.',
-            'You pay the shop at the counter. PrintX does not take payments.',
-            'Ask the shop about misprints and refunds, because it holds the payment.',
+            'You pay the shop at the counter. If your order page offers it, you can pay online through Razorpay instead.',
+            'If an order you paid online is cancelled or rejected, the full amount is sent back the way you paid.',
+            'Ask the shop about misprints.',
           ]}
         />
       </LegalSection>

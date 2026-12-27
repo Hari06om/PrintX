@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AppError } from './utils/AppError.js';
 import { ACCOUNT_STATUSES, ROLES } from './models/User.js';
 import { STATUSES, WAITING } from './models/Order.js';
+import { PAYMENT_STATUSES } from './models/Payment.js';
 import { EVENTS } from './services/visit.service.js';
 
 const OBJECT_ID = /^[a-f\d]{24}$/i;
@@ -74,6 +75,11 @@ export const statusSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('collected'), paymentReceived: z.boolean() }),
 ]);
 
+export const verifyPaymentSchema = z.object({
+  razorpayPaymentId: z.string().regex(/^pay_\w{1,40}$/),
+  signature: z.string().regex(/^[a-f\d]{64}$/),
+});
+
 export const verifyQrSchema = z.object({ code: z.string().trim().min(1).max(200) });
 
 export const shopSettingsSchema = z
@@ -133,8 +139,24 @@ export const orderSummaryQuery = z.object({
 export const adminOrdersQuery = orderSummaryQuery.extend({
   page,
   status: statusList.optional(),
-  payment: z.enum(['paid', 'unpaid']).optional(),
+  payment: z.enum(['paid', 'unpaid', 'refunded']).optional(),
   q: searchText.optional(),
+});
+export const myPaymentsQuery = z.object({
+  page,
+  status: z.enum(PAYMENT_STATUSES).optional(),
+});
+export const shopPaymentsQuery = z.object({
+  page,
+  status: z.enum(PAYMENT_STATUSES).optional(),
+  q: searchText.optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+});
+export const adminPaymentsQuery = shopPaymentsQuery.extend({
+  shopId: objectId.optional(),
+  shopkeeperId: objectId.optional(),
+  studentId: objectId.optional(),
 });
 export const usersQuery = z.object({
   page,

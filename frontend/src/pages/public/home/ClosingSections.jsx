@@ -152,7 +152,10 @@ const QUESTIONS = [
     'Which files can I print?',
     'PDF, JPG and PNG files up to 10 MB. Save a Word file as a PDF first.',
   ],
-  ['How do I pay?', 'At the shop counter when you collect. PrintX does not take payments online.'],
+  [
+    'How do I pay?',
+    'At the shop counter when you collect. If your order page shows a pay button, you can also pay online.',
+  ],
   ['Can I cancel an order?', 'Yes, until the shop starts printing. The file is then deleted.'],
   [
     'Who can see my file?',

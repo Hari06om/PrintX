@@ -20,7 +20,9 @@ export function PriceSummary({ pageCount, counting, copies, unitPaise, estimateP
           <p className="text-4xl leading-none font-bold text-ink">{formatMoney(estimatePaise)}</p>
         </div>
       )}
-      <p className="mt-2 text-sm text-muted">Pay at the counter when you collect.</p>
+      <p className="mt-2 text-sm text-muted">
+        You pay after ordering: at the counter, or online if your order page offers it.
+      </p>
     </Card>
   );
 }

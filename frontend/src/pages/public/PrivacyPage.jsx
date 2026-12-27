@@ -20,6 +20,7 @@ export function PrivacyPage() {
             'Your account: name, email and role. Your password is stored only as a one-way hash, so nobody can read it.',
             'If you register a shop: its name, location and prices, and your name, email and hashed password, until the campus admin decides. A declined request is deleted after 30 days.',
             'Your orders: file name, page count, print options, price, token, payment status, and the time of each step.',
+            'If you pay online: the amount, the method, such as UPI or card, the transaction number and the result. Card, bank and UPI details are typed at Razorpay and never reach us.',
             'Your file, but only while the order is active.',
             'If the admin blocks your account: that it is blocked. Your past orders and payments stay as a record.',
           ]}
@@ -41,6 +42,7 @@ export function PrivacyPage() {
             'The campus admin manages shops and accounts. They see your name, email, orders and payments, but not your files or file names.',
             'The server log notes which account opened or downloaded a file and when, without your name or the file name.',
             'Our hosting providers store the data for us: Render runs the site, MongoDB Atlas holds accounts and orders, and Cloudinary holds files.',
+            'If you pay online, Razorpay takes the payment. It receives your name, email, the amount and what you type in its window. It is loaded only when you press the pay button.',
           ]}
         />
         <p>
