@@ -1,5 +1,6 @@
 import { Order, WAITING } from '../models/Order.js';
 import { Shop } from '../models/Shop.js';
+import { withPaymentInfo } from './payment.service.js';
 
 const refId = (ref) => String(ref?._id ?? ref);
 
@@ -18,12 +19,14 @@ export async function toOrderView(order, user) {
     unitPricePaise: order.unitPricePaise,
     totalPricePaise: order.totalPricePaise,
     paymentStatus: order.paymentStatus,
+    paymentMethod: order.paymentMethod,
     paidAt: order.paidAt,
     rejectionReason: order.rejectionReason,
     expired: order.expired,
     statusHistory: order.statusHistory.map(({ status, at }) => ({ status, at })),
     createdAt: order.createdAt,
   };
+  if (user.role === 'student') Object.assign(view, (await withPaymentInfo([view]))[0]);
   if (user.role === 'shopkeeper') view.studentName = order.studentId?.name;
 
   if (WAITING.includes(order.status)) {

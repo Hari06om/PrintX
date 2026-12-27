@@ -2,6 +2,7 @@ import { pipeline } from 'node:stream/promises';
 import * as orderService from '../services/order.service.js';
 import { toOrderView } from '../services/orderView.service.js';
 import { buildReceiptPdf, toReceipt } from '../services/receipt.service.js';
+import { transactionIdOf, withPaymentInfo } from '../services/payment.service.js';
 import { changeStatus } from '../services/transition.service.js';
 import { AppError } from '../utils/AppError.js';
 import { audit } from '../utils/audit.js';
@@ -23,7 +24,8 @@ export async function create(req, res) {
 }
 
 export async function listMine(req, res) {
-  res.json(await orderService.listMyOrders(req.user.id, myOrdersQuery.parse(req.query)));
+  const list = await orderService.listMyOrders(req.user.id, myOrdersQuery.parse(req.query));
+  res.json({ ...list, orders: await withPaymentInfo(list.orders) });
 }
 
 export async function getOne(req, res) {
@@ -36,13 +38,17 @@ export async function cancel(req, res) {
   res.json({ order: await toOrderView(order, req.user) });
 }
 
-export async function receipt(req, res) {
+async function readReceipt(req) {
   const order = await orderService.findOwnedOrder(req.params.id, req.user);
-  res.json({ receipt: toReceipt(order) });
+  return { ...toReceipt(order), transactionId: await transactionIdOf(order) };
+}
+
+export async function receipt(req, res) {
+  res.json({ receipt: await readReceipt(req) });
 }
 
 export async function receiptPdf(req, res) {
-  const data = toReceipt(await orderService.findOwnedOrder(req.params.id, req.user));
+  const data = await readReceipt(req);
   res
     .set('Cache-Control', 'no-store')
     .type('pdf')

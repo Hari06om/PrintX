@@ -4,6 +4,7 @@ import { Card } from '../../components/ui/Card.jsx';
 import { Input, Select } from '../../components/ui/Field.jsx';
 import { PageHeader } from '../../components/ui/PageHeader.jsx';
 import { EmptyState, ErrorState, LoadMore, SkeletonList } from '../../components/ui/States.jsx';
+import { Total } from '../../components/ui/Total.jsx';
 import { useDebounced } from '../../hooks/useDebounced.js';
 import { useAdminOrders, useAdminShops, useOrderSummary } from '../../hooks/useAdmin.js';
 import {
@@ -25,6 +26,7 @@ const PAYMENTS = [
   ['', 'All payments'],
   ['paid', 'Paid'],
   ['unpaid', 'Not recorded'],
+  ['refunded', 'Refunded'],
 ];
 const start = () => ({
   q: '',
@@ -103,7 +105,7 @@ function Totals({ period }) {
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Total label="Orders placed" value={summary.orders} />
         <Total label="Collected" value={summary.collected} />
-        <Total label="Paid at the counter" value={formatMoney(summary.paidPaise)} />
+        <Total label="Paid" value={formatMoney(summary.paidPaise)} />
         <Total
           label="Collected, payment not recorded"
           value={formatMoney(summary.unrecordedPaise)}
@@ -130,15 +132,6 @@ function Totals({ period }) {
         </table>
       )}
     </Card>
-  );
-}
-
-function Total({ label, value }) {
-  return (
-    <div className="flex flex-col justify-between">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="font-serif text-section leading-tight text-ink tabular-nums">{value}</dd>
-    </div>
   );
 }
 

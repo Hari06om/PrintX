@@ -8,6 +8,7 @@ import { QueueTable } from '../shop/QueueTable.jsx';
 import { FileButtons } from './FileButtons.jsx';
 import { OrderCard } from './OrderCard.jsx';
 
+vi.mock('../../context/auth.js', () => ({ useAuth: () => ({ user: { name: 'Asha' } }) }));
 vi.mock('../../utils/notify.js', () => ({ notifyError: vi.fn() }));
 afterEach(() => {
   cleanup();

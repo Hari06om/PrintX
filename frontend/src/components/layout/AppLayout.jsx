@@ -1,4 +1,12 @@
-import { ListOrdered, ReceiptText, ScanLine, Settings, Store, Users } from 'lucide-react';
+import {
+  CreditCard,
+  ListOrdered,
+  ReceiptText,
+  ScanLine,
+  Settings,
+  Store,
+  Users,
+} from 'lucide-react';
 import { NavLink } from 'react-router';
 import { homeOf, useAuth } from '../../context/auth.js';
 import { useOwnShop } from '../../hooks/useShopQueue.js';
@@ -11,16 +19,19 @@ const TABS = {
   student: [
     { to: '/shops', label: 'Shops', icon: Store },
     { to: '/orders', label: 'My orders', icon: ReceiptText },
+    { to: '/payments', label: 'Payments', icon: CreditCard },
   ],
   shopkeeper: [
     { to: '/shop/queue', label: 'Queue', icon: ListOrdered },
     { to: '/shop/collect', label: 'Collect', icon: ScanLine },
+    { to: '/shop/payments', label: 'Payments', icon: CreditCard },
     { to: '/shop/settings', label: 'Settings', icon: Settings },
   ],
   admin: [
     { to: '/admin', label: 'All shops', icon: Store, end: true }, // not marked on the pages below it
     { to: '/admin/people', label: 'People', icon: Users },
     { to: '/admin/orders', label: 'Orders', icon: ReceiptText },
+    { to: '/admin/payments', label: 'Payments', icon: CreditCard },
   ],
 };
 

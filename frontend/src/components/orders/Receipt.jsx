@@ -29,6 +29,7 @@ export function Receipt({ receipt }) {
           rows={[
             ['Status', statusMeta[receipt.status].studentLabel],
             ['Payment', paymentLabel(receipt, formatDateTime)],
+            ['Transaction ID', receipt.transactionId],
           ]}
         />
       </div>

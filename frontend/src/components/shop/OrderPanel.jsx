@@ -5,7 +5,7 @@ import { useOrder } from '../../hooks/useOrders.js';
 import { useUpdateStatus } from '../../hooks/useShopQueue.js';
 import { colorLabel, formatMoney, plural, sidesLabel } from '../../utils/format.js';
 import { notifyError } from '../../utils/notify.js';
-import { ENDED } from '../../utils/statusMeta.js';
+import { ENDED, paidWhere } from '../../utils/statusMeta.js';
 import { FileButtons } from '../orders/FileButtons.jsx';
 import { StatusTimeline } from '../orders/StatusTimeline.jsx';
 import { StatusBadge } from '../ui/Badge.jsx';
@@ -16,6 +16,12 @@ import { ErrorState, SkeletonList } from '../ui/States.jsx';
 import { buttonClass } from '../ui/styles.js';
 import { NextStep } from './NextStep.jsx';
 import { RejectModal } from './RejectModal.jsx';
+
+const PAYMENT = {
+  unpaid: () => 'Not recorded',
+  paid: paidWhere,
+  refunded: () => 'Refunded',
+};
 
 /** Beside the table on desktop, slides over on tablets, fills the screen on phones. */
 export function OrderPanel({ orderId, onClose }) {
@@ -84,7 +90,7 @@ function PanelBody({ order }) {
           ['Colour', colorLabel(order.options.colorMode)],
           ['Sides', sidesLabel(order.options.sides)],
           ['Amount', formatMoney(order.totalPricePaise)],
-          ['Payment', order.paymentStatus === 'paid' ? 'Paid at counter' : 'Not recorded'],
+          ['Payment', PAYMENT[order.paymentStatus](order)],
           ['Reason', order.expired ? 'Closed automatically' : order.rejectionReason],
         ]}
       />

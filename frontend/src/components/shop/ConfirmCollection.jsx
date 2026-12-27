@@ -12,11 +12,12 @@ export function ConfirmCollection({ order, onDone, onBack }) {
   const update = useUpdateStatus();
   const headingRef = useRef(null);
   useEffect(() => headingRef.current.focus(), []); // announces the order that was found
+  const paidOnline = order.paymentStatus === 'paid';
   const amount = formatMoney(order.totalPricePaise);
 
   const confirm = () =>
     update.mutate(
-      { id: order.id, status: 'collected', paymentReceived: paid },
+      { id: order.id, status: 'collected', paymentReceived: paid && !paidOnline },
       {
         onSuccess: () => {
           notifySuccess(`Token ${order.tokenNumber} was handed over.`);
@@ -55,15 +56,21 @@ export function ConfirmCollection({ order, onDone, onBack }) {
           ]}
         />
       </Card>
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium text-ink">
-        <input
-          type="checkbox"
-          className="check-round"
-          checked={paid}
-          onChange={(e) => setPaid(e.target.checked)}
-        />
-        {amount} received at the counter
-      </label>
+      {paidOnline ? (
+        <p className="rounded-card bg-ready-soft p-5 font-medium text-ready">
+          Paid online. Take no money for this order.
+        </p>
+      ) : (
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium text-ink">
+          <input
+            type="checkbox"
+            className="check-round"
+            checked={paid}
+            onChange={(e) => setPaid(e.target.checked)}
+          />
+          {amount} received at the counter
+        </label>
+      )}
       <Button busy={update.isPending} onClick={confirm}>
         Confirm handover
       </Button>

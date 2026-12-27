@@ -12,12 +12,15 @@ export const PAGES = new Set([
   '/orders',
   '/orders/:id',
   '/orders/:id/receipt',
+  '/payments',
   '/shop/queue',
   '/shop/collect',
+  '/shop/payments',
   '/shop/settings',
   '/admin',
   '/admin/people',
   '/admin/orders',
+  '/admin/payments',
 ]);
 /** Addresses that only lead to another page. */
 export const REDIRECTS = new Set(['/shop']);

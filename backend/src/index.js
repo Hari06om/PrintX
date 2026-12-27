@@ -7,6 +7,8 @@ import { connectDb, disconnectDb } from './config/db.js';
 import { loadEnv } from './config/env.js';
 import { turnstileSecret } from './middleware/turnstile.js';
 import { cleanup, expiryDays } from './scripts/cleanup.js';
+import { tidyPayments } from './services/payment.service.js';
+import { isTestMode, paymentsOn } from './services/razorpay.service.js';
 import { scannerHost } from './services/scan.service.js';
 import { startSockets } from './socket.js';
 
@@ -28,6 +30,8 @@ function warnAboutGaps() {
     console.warn('TURNSTILE_SECRET_KEY is not set: sign-up runs without the bot check.');
   }
   if (!scannerHost()) console.warn('CLAMAV_HOST is not set: uploads are not scanned for viruses.');
+  if (!paymentsOn()) console.warn('RAZORPAY_KEY_ID is not set: payment is at the counter only.');
+  else if (isTestMode()) console.warn('Razorpay runs with test keys: no real money is moved.');
   if (!expiryDays()) {
     console.warn('ORDER_EXPIRY_DAYS is not set: forgotten orders and their files are kept.');
   }
@@ -47,7 +51,10 @@ export async function start() {
   console.log(`PrintX API is running on port ${env.PORT}`);
 
   // Closes forgotten orders, and retries failed file deletes as the privacy policy promises.
-  const tidy = () => cleanup().catch((err) => console.error('Cleanup failed', err.message));
+  const tidy = async () => {
+    await cleanup().catch((err) => console.error('Cleanup failed', err.message));
+    await tidyPayments().catch((err) => console.error('Payment check failed', err.message));
+  };
   tidy();
   const timer = setInterval(tidy, SIX_HOURS);
 

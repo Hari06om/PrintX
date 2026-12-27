@@ -6,6 +6,7 @@ import { emitOrderChanged } from '../socket.js';
 import { AppError } from '../utils/AppError.js';
 import { audit } from '../utils/audit.js';
 import { ownerFilter } from './order.service.js';
+import { oweRefund, sendRefund } from './payment.service.js';
 import * as storage from './storage.service.js';
 
 // The only file that changes an order's status.
@@ -48,17 +49,30 @@ async function move({ filter, set, by, rule }) {
     $push: { statusHistory: { status: set.status, at, by } },
   };
   let order;
+  let refund;
   await mongoose.connection.transaction(async (session) => {
+    refund = null;
     order = await Order.findOneAndUpdate(filter, change, {
       session,
       returnDocument: 'after',
     }).select('+file.publicId');
-    if (!order || !rule.freesSlot) return;
+    if (!order) return;
+    // Nothing was handed over, so money that was paid online goes back.
+    const paidOnline = order.paymentStatus === 'paid' && order.paymentMethod === 'online';
+    if (paidOnline && ['cancelled', 'rejected'].includes(order.status)) {
+      refund = await oweRefund({ orderId: order._id }, order.status, session);
+      if (refund) {
+        order.paymentStatus = 'refunded';
+        await Order.updateOne({ _id: order._id }, { paymentStatus: 'refunded' }, { session });
+      }
+    }
+    if (!rule.freesSlot) return;
     await Shop.updateOne({ _id: order.shopId }, { $inc: { waitingCount: -1 } }, { session });
     await User.updateOne({ _id: order.studentId }, { $inc: { activeOrderCount: -1 } }, { session });
   });
   if (!order) return null;
   if (rule.ends) await deleteOrderFile(order);
+  if (refund) await sendRefund(refund);
   await emitOrderChanged(order);
   return order;
 }
@@ -72,10 +86,14 @@ export async function changeStatus({ orderId, to, user, reason, paymentReceived 
   const mine = { _id: orderId, ...ownerFilter(user) };
   const set = { status: to };
   if (to === 'rejected') set.rejectionReason = reason;
-  if (to === 'collected' && paymentReceived) {
-    Object.assign(set, { paymentStatus: 'paid', paidAt: new Date() });
-  }
   const filter = { ...mine, status: { $in: rule.from } }; // the race guard
+  if (to === 'collected' && paymentReceived) {
+    if (await Order.exists({ ...mine, paymentStatus: 'paid' })) {
+      throw new AppError(409, 'ALREADY_PAID', 'This order was paid online. Take no money for it.');
+    }
+    Object.assign(set, { paymentStatus: 'paid', paymentMethod: 'counter', paidAt: new Date() });
+    filter.paymentStatus = 'unpaid'; // an online payment at this moment wins
+  }
   const order = await move({ filter, set, by: user.id, rule });
   if (order) return order;
   throw (await Order.exists(mine))

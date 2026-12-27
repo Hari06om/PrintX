@@ -15,6 +15,8 @@ export function MyOrdersPage() {
       See shops
     </Link>
   );
+  const toPay = active.data?.filter((o) => o.canPayOnline) ?? [];
+  const others = active.data?.filter((o) => !o.canPayOnline) ?? [];
   let content;
   if (active.data && past.data) {
     content =
@@ -24,10 +26,13 @@ export function MyOrdersPage() {
         </EmptyState>
       ) : (
         <div className="grid grid-cols-1 gap-12">
-          <Group title="Active" query={active} orders={active.data.toSorted(readyFirst)}>
-            <p className="mb-4 text-muted">Nothing is printing or waiting for you.</p>
-            {seeShops}
-          </Group>
+          {toPay.length > 0 && <Group title="To pay" orders={toPay.toSorted(readyFirst)} />}
+          {(others.length > 0 || toPay.length === 0) && (
+            <Group title="Active" query={active} orders={others.toSorted(readyFirst)}>
+              <p className="mb-4 text-muted">Nothing is printing or waiting for you.</p>
+              {seeShops}
+            </Group>
+          )}
           <Group title="Past" query={past} orders={past.data}>
             <p className="text-muted">Finished orders will appear here.</p>
           </Group>
@@ -59,7 +64,7 @@ function Group({ title, query, orders, children }) {
           </li>
         ))}
       </ul>
-      <LoadMore query={query} />
+      {query && <LoadMore query={query} />}
     </section>
   );
 }

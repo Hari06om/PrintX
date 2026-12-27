@@ -1,4 +1,4 @@
-import { ChevronDown, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
+import { ChevronDown, CreditCard, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../../context/auth.js';
@@ -34,6 +34,11 @@ export function AccountMenu() {
         <div className="absolute right-0 z-30 mt-2 w-68 rounded-card panel p-3 text-body shadow-xl">
           <p className="truncate px-4 py-2 text-sm text-muted">{user.email}</p>
           <ThemeToggle className={item} />
+          {user.role === 'student' && (
+            <Link to="/payments" className={item} onClick={close}>
+              <CreditCard className="size-5" aria-hidden="true" /> Payment history
+            </Link>
+          )}
           <Link to="/password" className={item}>
             <KeyRound className="size-5" aria-hidden="true" /> Change password
           </Link>

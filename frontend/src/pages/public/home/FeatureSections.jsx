@@ -117,8 +117,8 @@ const STEPS = [
   ['Then', 'Follow the queue', 'See your token, your place and the estimated wait on your phone.'],
   [
     'Finally',
-    'Collect and pay',
-    'Come when it says Ready, show the QR code and pay at the counter.',
+    'Collect your prints',
+    'Come when it says Ready, show the QR code, and pay at the counter if you have not paid yet.',
   ],
 ];
 

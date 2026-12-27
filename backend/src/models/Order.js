@@ -38,7 +38,8 @@ const orderSchema = new Schema(
     unitPricePaise: { type: Number, required: true }, // price snapshot
     totalPricePaise: { type: Number, required: true },
     shopSnapshot: { name: String, location: String }, // for old receipts
-    paymentStatus: { type: String, enum: ['unpaid', 'paid'], default: 'unpaid' },
+    paymentStatus: { type: String, enum: ['unpaid', 'paid', 'refunded'], default: 'unpaid' },
+    paymentMethod: { type: String, enum: ['counter', 'online'] }, // none on old orders: counter
     paidAt: Date,
     rejectionReason: { type: String, maxlength: 200 },
     collectionCode: { type: String, required: true, select: false },

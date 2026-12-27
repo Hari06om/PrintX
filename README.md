@@ -144,19 +144,21 @@ Each side has its own file. Git ignores both `.env` files.
 
 **`backend/.env`** (required, copied from `backend/.env.example`). The server checks these at start and names any that need attention:
 
-| Name                         | Meaning                                                                                                                      |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                   | `production` on the host. Makes the session cookie HTTPS-only                                                                |
-| `PORT`                       | API port, 4000 by default. Leave it out on Render                                                                            |
-| `APP_ORIGIN`                 | Address of the frontend without a final slash. CORS allows only this one. If it is wrong, every form fails with `BAD_ORIGIN` |
-| `MONGODB_URI`                | Connection string, with `/printx` as the database                                                                            |
-| `JWT_SECRET`                 | At least 32 characters: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`                           |
-| `CLOUDINARY_URL`             | From the Cloudinary dashboard                                                                                                |
-| `TURNSTILE_SECRET_KEY`       | Optional. Secret key of the bot check on sign-up, see [Bot check](#bot-check). Empty means off                               |
-| `STORAGE_DRIVER`             | Optional. `local` keeps files on disk. Refused in production                                                                 |
-| `ORDER_EXPIRY_DAYS`          | Optional, 1 to 365. Closes orders nobody touched for this many days and deletes their files. Empty means never               |
-| `CLAMAV_HOST`, `CLAMAV_PORT` | Optional. A ClamAV server that scans uploads, port 3310 by default. Once set, uploads are refused while it cannot be reached |
-| `SEED_…_PASSWORD`            | Student, shopkeeper and admin demo passwords, used only by the seed                                                          |
+| Name                                     | Meaning                                                                                                                      |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                               | `production` on the host. Makes the session cookie HTTPS-only                                                                |
+| `PORT`                                   | API port, 4000 by default. Leave it out on Render                                                                            |
+| `APP_ORIGIN`                             | Address of the frontend without a final slash. CORS allows only this one. If it is wrong, every form fails with `BAD_ORIGIN` |
+| `MONGODB_URI`                            | Connection string, with `/printx` as the database                                                                            |
+| `JWT_SECRET`                             | At least 32 characters: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`                           |
+| `CLOUDINARY_URL`                         | From the Cloudinary dashboard                                                                                                |
+| `TURNSTILE_SECRET_KEY`                   | Optional. Secret key of the bot check on sign-up, see [Bot check](#bot-check). Empty means off                               |
+| `STORAGE_DRIVER`                         | Optional. `local` keeps files on disk. Refused in production                                                                 |
+| `ORDER_EXPIRY_DAYS`                      | Optional, 1 to 365. Closes orders nobody touched for this many days and deletes their files. Empty means never               |
+| `CLAMAV_HOST`, `CLAMAV_PORT`             | Optional. A ClamAV server that scans uploads, port 3310 by default. Once set, uploads are refused while it cannot be reached |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Optional. Keys for online payment, see [Online payment](#online-payment). Empty means payment at the counter only            |
+| `RAZORPAY_WEBHOOK_SECRET`                | A secret you choose, at least 16 characters. Required in production when the keys are set                                    |
+| `SEED_…_PASSWORD`                        | Student, shopkeeper and admin demo passwords, used only by the seed                                                          |
 
 **`frontend/.env`** (optional, see `frontend/.env.example`). Everything here ends up in the browser, so it must never hold a secret:
 
@@ -176,6 +178,18 @@ Sign-up can use [Cloudflare Turnstile](https://developers.cloudflare.com/turnsti
 3. Build again and restart. The site key is part of the build.
 
 Always set or remove both, because sign-up does not work with only one. With only the secret, the server refuses every sign-up. With only the site key, the server's content security policy blocks the widget, so the form cannot be sent, while the API itself checks nothing. Never use the test keys in production: they let everyone pass. To try it on your computer, use Cloudflare's test keys from the two `.env.example` files. [Section 18](#18-security-and-privacy) explains how it works.
+
+### Online payment
+
+Students can pay with [Razorpay](https://razorpay.com/docs/payments/). It is off until the keys are set, and paying at the counter always works.
+
+1. In the Razorpay dashboard, switch to **Test Mode** and create an API key under _Account & Settings → API Keys_.
+2. Put the key ID and secret into `backend/.env` as `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Never put the secret into `frontend/.env`.
+3. Choose a long random `RAZORPAY_WEBHOOK_SECRET`.
+4. Under _Webhooks_, add `<APP_ORIGIN of the backend>/api/payments/webhook` with that same secret and these events: `payment.authorized`, `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`, `refund.failed`. Razorpay needs a public HTTPS address, so on your own computer use a tunnel or go without: PrintX then asks Razorpay itself.
+5. Restart the backend. No new frontend build is needed.
+
+For real money, create live keys and a second webhook in Live Mode. All payments go to the one Razorpay account that owns the keys. Passing each shop its share is done outside PrintX.
 
 **Technologies.** npm workspaces, concurrently, mongodb-memory-server, Node's own `--env-file-if-exists`.
 
@@ -503,7 +517,7 @@ _Start and stop._ `index.js` checks the environment, connects to MongoDB, waits 
 
 ## 9. Database
 
-**What it is.** Four MongoDB collections, defined with Mongoose.
+**What it is.** Seven MongoDB collections: the four below, `Payment` for online payments, `ShopRequest` for shops that wait for approval, and `RevokedSession` for sessions that were logged out. They are defined with Mongoose.
 
 **Why it matters.** Important promises, such as unique tokens, are guarded by indexes in the database and not only by code.
 
@@ -654,11 +668,14 @@ sequenceDiagram
 | `GET /orders/my`                                                      | Student         | Own orders, 20 per page                      |
 | `PATCH /orders/:id/cancel`                                            | Student         | Cancel before printing                       |
 | `GET /orders/:id`, `…/receipt`, `…/receipt.pdf`                       | Student or shop | Order and receipt                            |
+| `POST /orders/:id/payment`, `…/verify`, `…/check`                     | Student         | Pay online and confirm it                    |
 | `GET /orders/:id/file`                                                | Student or shop | The file itself, while the order is active   |
 | `GET /shop`, `PATCH /shop`                                            | Shopkeeper      | Own shop and settings                        |
 | `GET /shop/orders`                                                    | Shopkeeper      | Queue and search                             |
 | `PATCH /shop/orders/:id/status`                                       | Shopkeeper      | Move an order on                             |
 | `POST /shop/orders/verify-qr`                                         | Shopkeeper      | Find the order of a scanned code             |
+| `GET /payments/my`, `…/summary`                                       | Student         | Own online payments                          |
+| `GET /shop/payments`, `…/summary`                                     | Shopkeeper      | Online payments of the own shop              |
 | `POST /auth/register-shop`                                            | Public          | Ask for a shop account                       |
 | `GET /admin/shop-requests`, `…/:id/approve`, `…/:id/decline`          | Admin           | Decide on new shops                          |
 | `GET /admin/shops`, `POST /admin/shops`, `PATCH …/:id`                | Admin           | Shops and their people; edit or close a shop |
@@ -666,6 +683,8 @@ sequenceDiagram
 | `GET /admin/users`                                                    | Admin           | Everyone with an account                     |
 | `PATCH /admin/users/:id/status`                                       | Admin           | Block or unblock an account                  |
 | `GET /admin/orders`, `GET /admin/orders/summary`                      | Admin           | Orders, payments and totals, without files   |
+| `GET /admin/payments`, `…/summary`                                    | Admin           | Online payments of every shop                |
+| `POST /payments/webhook`                                              | Razorpay        | Signed payment and refund updates            |
 | `GET /admin/visits`                                                   | Admin           | Visit and sign-up totals                     |
 | `POST /visits`                                                        | Public          | Add one to a page or sign-up counter         |
 | `GET /health`                                                         | Public          | Health check                                 |
@@ -875,7 +894,17 @@ const confirm = () => update.mutate({ id: order.id, status: 'collected', payment
 | Another shop's order        | 403 `WRONG_SHOP`                       |
 | Not ready, or already ended | 409 `NOT_READY`, with token and status |
 
-_Payment_ happens at the counter. PrintX records whether it was received and takes no money online. If the box is not ticked, the receipt keeps saying "Pay at counter".
+_Payment at the counter_ is recorded with the tick. If the box is not ticked, the receipt keeps saying "Pay at counter". An order that was paid online shows "Take no money" instead of the box.
+
+_Payment online_ is one `Payment` document per order:
+
+- Students pay from the order page or from _To pay_ in My orders, and find every payment under _Payments_. The receipt shows the transaction ID.
+- The amount comes from the saved order. The browser cannot send one.
+- An order becomes paid only after the server checked the signature and Razorpay's own record: same order, same amount, captured.
+- The browser, the webhook and the cleanup all end in the same step, `settle`. It changes a payment once, so repeats and races are harmless.
+- When a paid order is cancelled, rejected or closed by the cleanup, the full amount goes back. The same happens to money that arrives after the order ended or was paid at the counter. An order the student never collects is not refunded.
+- A payment nobody finishes counts as failed after 3 days. If the money still arrives, it is accepted.
+- A refund that fails is tried again at every cleanup, at start and every 6 hours.
 
 _Receipts_ use only the values saved in the order. They can be printed from the browser or downloaded as a PDF made on the server.
 
@@ -963,6 +992,7 @@ _Rate limits_
 | Sign-up             | 60 in an hour      | Network address         |
 | Password change     | 10 in 15 minutes   | User                    |
 | Files, receipt PDFs | 200 in 10 minutes  | User                    |
+| Online payment      | 40 in 10 minutes   | User                    |
 | Orders              | 15 in 10 minutes   | User                    |
 | Uploads at once     | 3, and 12 in total | User, whole server      |
 | Visit counter       | 1000 in 10 minutes | Network address         |
@@ -1090,6 +1120,8 @@ The free service sleeps after 15 minutes. Open the site a few minutes before a d
 - Emails are not verified, and students cannot reset a forgotten password themselves.
 - Without `CLAMAV_HOST`, uploads are not scanned. Even a scan finds only known malware.
 - Automatic closing is off until `ORDER_EXPIRY_DAYS` is set, 7 is recommended. Until then the files of forgotten orders are kept.
+- All online payments go to one Razorpay account. PrintX shows what each shop earned but does not pay it out.
+- A partial refund made in the Razorpay dashboard is only logged. The payment stays "Successful".
 - Rate limits reset when the server restarts.
 - The visit counter is public, so a script can inflate the visit and sign-up numbers up to its rate limit.
 - The 300 logins in 15 minutes are shared by everyone on one network address, so a script on campus Wi-Fi can use them up and keep others there from logging in.
@@ -1097,7 +1129,7 @@ The free service sleeps after 15 minutes. Open the site a few minutes before a d
 - Receipt numbers are `PX-` plus the token, so two shops can issue the same number.
 - The receipt PDF writes "Rs" for ₹ and "?" for letters its built-in fonts lack. "Print or save as PDF" shows both correctly.
 
-**Not built, only planned:** online payment, shopkeeper OTP, Word files, one-time downloads, automatic printer status.
+**Not built, only planned:** shopkeeper OTP, Word files, one-time downloads, automatic printer status.
 
 ### Contributing
 
